@@ -1,0 +1,146 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 8 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 9 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Length 5414 >>
+stream
+0.04 0.09 0.16 rg
+40 770 515 44 re f
+0.11 0.31 0.85 rg
+40 767 515 3 re f
+BT /F2 8.5 Tf 0.58 0.77 0.99 rg 52 798 Td (CLÍNICA SAN JORGE C.A. • RIF: J-40812903-1 • TEMBLADOR, ESTADO MONAGAS) Tj ET
+BT /F2 12.5 Tf 1 1 1 rg 52 780 Td (INFORME TÉCNICO: STACK TECNOLÓGICO DEL SISTEMA WEB) Tj ET
+BT /F3 9 Tf 0.25 0.35 0.45 rg 42 748 Td (Portal Institucional, Directorio Médico y Sistema Clínico de Expedientes \(Proyecto Socio-Tecnológico UTDFT\)) Tj ET
+0.93 0.95 0.98 rg
+40 714 515 19 re f
+0.11 0.31 0.85 rg
+40 714 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 719 Td (1. ARQUITECTURA DUAL DEL PROYECTO) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.28 rg 46 701 Td (El sistema web posee una arquitectura híbrida que permite su ejecución en dos entornos complementarios:) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 687 Td (- Modo Standalone Portátil \(portal.html / index.html\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Ejecución directa en el navegador \(file://\)) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 673 Td (sin necesidad de servidor ni instalación previa, ideal para demostraciones y despliegue rápido local.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 659 Td (- Modo Aplicación Modular \(Next.js App Router\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Arquitectura escalable en TypeScript \(/app/page.tsx) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 645 Td (y /app/historias/page.tsx\) preparada para despliegue en servidores Node.js o plataformas Cloud.) Tj ET
+0.93 0.95 0.98 rg
+40 615 515 19 re f
+0.11 0.31 0.85 rg
+40 615 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 620 Td (2. LENGUAJES DE PROGRAMACIÓN, MARCADO Y ESTILOS) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 602 Td (- HTML5 Semántico: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Estructura accesible con etiquetas semánticas \(header, nav, section, footer\) y roles ARIA.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 588 Td (- CSS3 Avanzado \(Variables & Keyframes\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Design Tokens en :root, animaciones cubic-bezier, efectos) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 574 Td (Glassmorphism \(backdrop-filter\) y soporte nativo de Modo Claro / Modo Oscuro \(.theme-dark\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 560 Td (- JavaScript \(ECMAScript 2022+ / ES6+\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Programación reactiva, gestión de eventos, filtrado dinámico) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 546 Td (por especialidades médicas, validación de credenciales y generación de códigos de citas.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 532 Td (- JSX / TSX \(JavaScript & TypeScript XML\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Sintaxis declarativa para construir componentes de interfaz.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 518 Td (- TypeScript \(v5.6.3\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Tipado estático en la versión Next.js para mayor seguridad y mantenibilidad del código.) Tj ET
+0.93 0.95 0.98 rg
+40 488 515 19 re f
+0.11 0.31 0.85 rg
+40 488 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 493 Td (3. FRAMEWORKS Y LIBRERÍAS DE INTERFAZ \(FRONTEND\)) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 475 Td (- React.js \(v18.3.1\) & ReactDOM: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Biblioteca principal de UI con Hooks optimizados \(useState,) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 461 Td (useEffect, useMemo para filtrado instantáneo de personal y useCallback para manejadores de eventos\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 447 Td (- Next.js \(v14.2.15 - App Router\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Framework de React con enrutamiento por directorios \(/app\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 433 Td (- Tailwind CSS \(v3.4.14 & CDN JIT\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Framework CSS utility-first para diseño responsivo adaptable a) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 419 Td (móviles y escritorio, Bento Grids de servicios y paleta institucional azul clínico / ámbar.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 405 Td (- Babel Standalone \(@babel/standalone\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Compilador JSX en tiempo real integrado en portal.html.) Tj ET
+0.93 0.95 0.98 rg
+40 375 515 19 re f
+0.11 0.31 0.85 rg
+40 375 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 380 Td (4. ICONOGRAFÍA, TIPOGRAFÍA Y ESTÁNDARES UI/UX) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 362 Td (- Lucide React \(v0.453.0\) & SVG Vectorial Nativo: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Iconos médicos vectoriales nítidos a cualquier escala.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 348 Td (- Google Fonts: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Familias tipográficas Plus Jakarta Sans, Inter \(lectura clínica\) y JetBrains Mono \(códigos\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 334 Td (- Utilidades CSS \(clsx v2.1.1 & tailwind-merge v2.5.4\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Fusión limpia de clases condicionales en React.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 320 Td (- Micro-interacciones y Accesibilidad \(WCAG 2.1 AA\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Efectos táctiles ripple, shimmer sweep, soporte) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 306 Td (para prefers-reduced-motion, navegación por teclado \(cierre con Escape\) y alto contraste.) Tj ET
+0.80 0.84 0.88 RG 0.7 w 40 45 m 555 45 l S
+BT /F1 8.5 Tf 0.40 0.45 0.52 rg 42 32 Td (Clínica San Jorge C.A. • Temblador, Estado Monagas • Proyecto Socio-Tecnológico UTDFT) Tj ET
+BT /F2 8.5 Tf 0.40 0.45 0.52 rg 500 32 Td (Página 1 de 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Length 4379 >>
+stream
+0.04 0.09 0.16 rg
+40 770 515 44 re f
+0.11 0.31 0.85 rg
+40 767 515 3 re f
+BT /F2 8.5 Tf 0.58 0.77 0.99 rg 52 798 Td (CLÍNICA SAN JORGE C.A. • RIF: J-40812903-1 • TEMBLADOR, ESTADO MONAGAS) Tj ET
+BT /F2 12.5 Tf 1 1 1 rg 52 780 Td (DOCUMENTACIÓN TÉCNICA DEL SISTEMA \(CONTINUACIÓN\)) Tj ET
+BT /F3 9 Tf 0.25 0.35 0.45 rg 42 748 Td (Persistencia de Datos, Seguridad por Roles, Entorno de Compilación y Estructura de Archivos) Tj ET
+0.93 0.95 0.98 rg
+40 712 515 19 re f
+0.11 0.31 0.85 rg
+40 712 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 717 Td (5. PERSISTENCIA DE DATOS, SESIONES Y SEGURIDAD EN CLIENTE) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 699 Td (- Web Storage API \(localStorage\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Almacenamiento persistente local en el navegador para:) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 685 Td (• Sesión activa de usuario o administrador \(csj_session_v1\).) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 671 Td (• Registro de cuentas de pacientes \(csj_usuarios_v1\).) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 657 Td (• Preferencia de tema visual Claro / Oscuro \(csj_theme_v1\).) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 643 Td (• Base de datos local de expedientes e historias clínicas \(hcsj_historias_v1\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 629 Td (- Sincronización Cross-File \(window.name & URLSearchParams\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Mecanismo de traspaso de sesión) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 615 Td (entre portal.html e index.html que supera el aislamiento localStorage del protocolo file://.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 601 Td (- Control de Acceso Basado en Roles \(RBAC\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Autenticación separada para Pacientes y Administradores) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 587 Td (\(con validación de usuario/cédula, correo electrónico y contraseña\). El botón y acceso al Sistema Clínico) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.35 rg 58 573 Td (de Expedientes permanece oculto y bloqueado exclusivamente para cuentas con rol Administrador.) Tj ET
+0.93 0.95 0.98 rg
+40 539 515 19 re f
+0.11 0.31 0.85 rg
+40 539 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 544 Td (6. HERRAMIENTAS DE COMPILACIÓN Y ENTORNO DE DESARROLLO) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 526 Td (- Node.js & NPM \(package.json\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Gestión de paquetes y scripts de construcción \(dev, build, start, lint\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 512 Td (- PostCSS \(v8.4.47\) & Autoprefixer \(v10.4.20\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Procesamiento CSS y compatibilidad multi-navegador.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 498 Td (- Definiciones TypeScript \(@types/react v18.3, @types/node v20.17\): ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Verificación de tipos en desarrollo.) Tj ET
+0.93 0.95 0.98 rg
+40 464 515 19 re f
+0.11 0.31 0.85 rg
+40 464 4 19 re f
+BT /F2 10 Tf 0.06 0.15 0.35 rg 52 469 Td (7. ESTRUCTURA DE ARCHIVOS PRINCIPALES DEL PROYECTO) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 451 Td (- portal.html: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Portal Institucional autónomo \(Directorio de 20 profesionales, 6 servicios, citas, login dual\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 437 Td (- index.html: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Sistema Clínico de Expedientes autónomo \(Creación, edición, triaje, impresión y backup JSON\).) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 423 Td (- app/page.tsx: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Módulo principal del Portal Institucional en arquitectura Next.js + TypeScript.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 409 Td (- app/historias/page.tsx: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Módulo del Sistema Clínico de Historias Médicas en Next.js.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 395 Td (- app/globals.css & tailwind.config.js: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Sistema de diseño global, tokens de color y animaciones.) Tj ET
+BT /F2 8.9 Tf 0.06 0.15 0.35 rg 48 381 Td (- logo-hcsj.jpg & clinica-fondo.jpg: ) Tj /F1 8.9 Tf 0.18 0.23 0.30 rg (Activos gráficos institucionales \(Logotipo/Favicon y fachada\).) Tj ET
+0.80 0.84 0.88 RG 0.7 w 40 45 m 555 45 l S
+BT /F1 8.5 Tf 0.40 0.45 0.52 rg 42 32 Td (Clínica San Jorge C.A. • Temblador, Estado Monagas • Proyecto Socio-Tecnológico UTDFT) Tj ET
+BT /F2 8.5 Tf 0.40 0.45 0.52 rg 500 32 Td (Página 2 de 2) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000267 00000 n 
+0000000413 00000 n 
+0000000510 00000 n 
+0000000612 00000 n 
+0000000717 00000 n 
+0000006182 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+10612
+%%EOF
