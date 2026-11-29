@@ -644,8 +644,10 @@ export default function PortalPage() {
     return true;
   });
 
+  const isDark = theme === "dark";
+
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${theme === "dark" ? "theme-dark bg-[#070b14] text-slate-100" : "bg-[#f4f7fb] text-slate-800"}`}>
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDark ? "theme-dark bg-[#070b14] text-slate-100" : "bg-[#f4f7fb] text-slate-800"}`}>
       {/* Barra Exclusiva de Comando Administrativo */}
       {session?.role === "admin" && (
         <div className="bg-slate-950 text-amber-200 text-xs py-2.5 px-4 sm:px-8 border-b border-amber-500/30">
@@ -936,14 +938,24 @@ export default function PortalPage() {
       <section id="servicios" className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-blue-800 font-bold text-xs uppercase tracking-widest bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-full mb-3">
+            <div
+              className={`inline-flex items-center gap-2 font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-3 border ${
+                isDark
+                  ? "bg-blue-950/60 text-blue-300 border-blue-800/70"
+                  : "text-blue-800 bg-blue-50 border-blue-200/80"
+              }`}
+            >
               <span>Áreas de Atención</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2
+              className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
+                isDark ? "text-slate-50" : "text-slate-900"
+              }`}
+            >
               Servicios Médicos Disponibles
             </h2>
           </div>
-          <p className="text-slate-600 text-xs sm:text-sm max-w-md">
+          <p className={`text-xs sm:text-sm max-w-md ${isDark ? "text-slate-300" : "text-slate-600"}`}>
             Estructura de atención ambulatoria, diagnóstica y asistencial en la localidad de Temblador.
           </p>
         </div>
@@ -955,38 +967,68 @@ export default function PortalPage() {
               <div
                 key={srv.id}
                 style={{ animationDelay: `${idx * 45}ms` }}
-                className="card-animate group bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:border-blue-600/60 flex flex-col justify-between p-6 sm:p-7 relative overflow-hidden"
+                className={`card-animate group rounded-3xl border shadow-sm hover:border-blue-600/60 flex flex-col justify-between p-6 sm:p-7 relative overflow-hidden ${
+                  isDark
+                    ? "bg-[#0f172a] border-slate-800 text-slate-100"
+                    : "bg-white border-slate-200/90 text-slate-800"
+                }`}
               >
+                <div
+                  className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl to-transparent rounded-bl-full pointer-events-none ${
+                    isDark ? "from-blue-900/20" : "from-blue-50/80"
+                  }`}
+                  aria-hidden="true"
+                ></div>
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 border border-blue-200/70 flex items-center justify-center text-blue-800 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-2">
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-2 ${
+                        isDark
+                          ? "bg-slate-800/90 border-blue-800/60 text-blue-400"
+                          : "bg-gradient-to-br from-blue-50 to-slate-100 border-blue-200/70 text-blue-800"
+                      }`}
+                    >
                       <Icon className="w-6 h-6" />
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-extrabold text-blue-900/40 font-mono">
+                      <span
+                        className={`text-[11px] font-extrabold font-mono ${
+                          isDark ? "text-blue-400/60" : "text-blue-900/40"
+                        }`}
+                      >
                         0{idx + 1}
                       </span>
-                      <span className="text-[10px] font-mono font-bold bg-slate-900 text-white px-2.5 py-1 rounded-lg">
+                      <span className="text-[10px] font-mono font-bold bg-slate-900 text-white px-2.5 py-1 rounded-lg border border-slate-700/60">
                         {srv.id}
                       </span>
                     </div>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-2 group-hover:text-blue-900 transition-colors">
+                  <h3
+                    className={`text-base sm:text-lg font-extrabold mb-2 transition-colors ${
+                      isDark
+                        ? "text-white group-hover:text-blue-400"
+                        : "text-slate-900 group-hover:text-blue-900"
+                    }`}
+                  >
                     {srv.nombre}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed mb-5">
+                  <p className={`text-xs leading-relaxed mb-5 ${isDark ? "text-slate-300" : "text-slate-600"}`}>
                     {srv.descripcion}
                   </p>
 
-                  <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-100 mb-5">
+                  <div
+                    className={`rounded-2xl p-4 border mb-5 ${
+                      isDark ? "bg-[#162036] border-slate-700/80" : "bg-slate-50/90 border-slate-100"
+                    }`}
+                  >
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
                       Prestaciones Incluidas
                     </span>
-                    <ul className="space-y-2 text-xs text-slate-700">
+                    <ul className={`space-y-2 text-xs ${isDark ? "text-slate-200" : "text-slate-700"}`}>
                       {srv.items.map((item, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                           <span className="font-medium">{item}</span>
                         </li>
                       ))}
@@ -994,10 +1036,20 @@ export default function PortalPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <div
+                  className={`pt-3 border-t flex items-center justify-between text-[11px] ${
+                    isDark ? "border-slate-800" : "border-slate-100"
+                  }`}
+                >
                   <span className="text-slate-400 font-semibold uppercase tracking-wider">Horario</span>
-                  <span className="font-bold text-slate-800 bg-blue-50/80 border border-blue-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-blue-600" /> {srv.horario}
+                  <span
+                    className={`font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1 ${
+                      isDark
+                        ? "bg-blue-950/60 text-blue-200 border-blue-800/60"
+                        : "text-slate-800 bg-blue-50/80 border-blue-100"
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5 text-blue-500" /> {srv.horario}
                   </span>
                 </div>
               </div>
@@ -1008,24 +1060,50 @@ export default function PortalPage() {
 
       {/* SECCIÓN 2: DIRECTORIO MÉDICO Y ASISTENCIAL */}
       <section id="equipo" className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-8 mb-8 border-b border-slate-200 gap-4">
+        <div
+          className={`max-w-7xl mx-auto rounded-3xl border shadow-sm p-6 sm:p-10 transition-colors duration-300 ${
+            isDark ? "bg-[#0b1120] border-slate-800" : "bg-white border-slate-200/90"
+          }`}
+        >
+          <div
+            className={`flex flex-col lg:flex-row lg:items-end justify-between pb-8 mb-8 border-b gap-4 ${
+              isDark ? "border-slate-800" : "border-slate-200"
+            }`}
+          >
             <div>
-              <span className="inline-block text-blue-800 font-bold text-xs uppercase tracking-widest bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-2.5">
+              <span
+                className={`inline-block font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-2.5 border ${
+                  isDark
+                    ? "bg-blue-950/60 text-blue-300 border-blue-800/70"
+                    : "text-blue-800 bg-blue-50 border-blue-200"
+                }`}
+              >
                 Talento Humano
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2
+                className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
+                  isDark ? "text-white" : "text-slate-900"
+                }`}
+              >
                 Directorio del Personal Médico y Asistencial
               </h2>
-              <p className="text-slate-500 text-xs sm:text-sm mt-1">
+              <p className={`text-xs sm:text-sm mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                 Equipo profesional matriculado ante el Ministerio del Poder Popular para la Salud (MPPS).
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 self-start lg:self-auto">
-              <span className="w-2 h-2 rounded-full bg-blue-700"></span>
-              <span className="text-slate-600 font-medium">Mostrando:</span>
-              <strong className="text-slate-900 font-bold">{personalFiltrado.length} profesionales</strong>
+            <div
+              className={`flex items-center gap-2 text-xs px-3.5 py-2 rounded-xl border self-start lg:self-auto ${
+                isDark
+                  ? "bg-[#162036] border-slate-700 text-slate-300"
+                  : "bg-slate-100 border-slate-200 text-slate-600"
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span className="font-medium">Mostrando:</span>
+              <strong className={`font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
+                {personalFiltrado.length} profesionales
+              </strong>
             </div>
           </div>
 
@@ -1034,20 +1112,27 @@ export default function PortalPage() {
               Filtrar por Especialidad Clínica
             </span>
             <div className="flex flex-wrap gap-2 text-xs">
-              {FILTER_TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setFiltroPersonal(tab.id)}
-                  aria-pressed={filtroPersonal === tab.id}
-                  className={`btn-filter-pill btn-interactive px-3.5 py-2 rounded-xl font-semibold ${
-                    filtroPersonal === tab.id
-                      ? "bg-blue-950 text-white btn-filter-active"
-                      : "bg-slate-50 border border-slate-200/90 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-950"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              {FILTER_TABS.map((tab) => {
+                const active = filtroPersonal === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setFiltroPersonal(tab.id)}
+                    aria-pressed={active}
+                    className={`btn-filter-pill btn-interactive px-3.5 py-2 rounded-xl font-semibold ${
+                      active
+                        ? isDark
+                          ? "bg-blue-600 text-white border border-blue-400 btn-filter-active"
+                          : "bg-blue-950 text-white btn-filter-active"
+                        : isDark
+                        ? "bg-[#162036] border border-slate-700 text-slate-200 hover:bg-[#233354] hover:border-blue-500 hover:text-white"
+                        : "bg-slate-50 border border-slate-200/90 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-950"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -1058,69 +1143,112 @@ export default function PortalPage() {
                 <div
                   key={`${filtroPersonal}-${persona.id}`}
                   style={{ animationDelay: `${idx * 35}ms` }}
-                  className="card-animate group bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-blue-700/50 overflow-hidden flex flex-col justify-between"
+                  className={`card-animate group rounded-2xl border overflow-hidden flex flex-col justify-between transition-colors ${
+                    isDark
+                      ? "bg-[#131c31] hover:bg-[#17233d] border-slate-800 hover:border-blue-500/70"
+                      : "bg-slate-50/70 hover:bg-white border-slate-200/90 hover:border-blue-700/50"
+                  }`}
                 >
                   <div>
                     <div className={`h-1.5 w-full ${esEnfermeria ? "bg-teal-600" : "bg-blue-900"}`}></div>
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3 mb-3.5">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+                          <div
+                            className={`w-14 h-14 rounded-2xl border shadow-2xs flex items-center justify-center shrink-0 ${
+                              isDark ? "bg-[#19253e] border-slate-700" : "bg-white border-slate-200"
+                            }`}
+                          >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               viewBox="0 0 80 80"
                               className="w-10 h-10 text-slate-400"
                               fill="none"
                             >
-                              <circle cx="40" cy="40" r="40" fill="#e2e8f0" />
-                              <circle cx="40" cy="30" r="13" fill="#64748b" />
-                              <ellipse cx="40" cy="68" rx="22" ry="14" fill="#64748b" />
+                              <circle cx="40" cy="40" r="40" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+                              <circle cx="40" cy="30" r="13" fill={isDark ? "#94a3b8" : "#64748b"} />
+                              <ellipse cx="40" cy="68" rx="22" ry="14" fill={isDark ? "#94a3b8" : "#64748b"} />
                             </svg>
                           </div>
                           <div>
                             <span
-                              className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1 ${
+                              className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1 border ${
                                 esEnfermeria
-                                  ? "bg-teal-50 text-teal-800 border border-teal-200"
-                                  : "bg-blue-50 text-blue-900 border border-blue-200"
+                                  ? isDark
+                                    ? "bg-teal-950/70 text-teal-300 border-teal-700/60"
+                                    : "bg-teal-50 text-teal-800 border-teal-200"
+                                  : isDark
+                                  ? "bg-blue-950/70 text-blue-300 border-blue-700/60"
+                                  : "bg-blue-50 text-blue-900 border-blue-200"
                               }`}
                             >
                               {persona.cargo}
                             </span>
-                            <h3 className="font-extrabold text-slate-900 text-sm leading-snug">
+                            <h3
+                              className={`font-extrabold text-sm leading-snug ${
+                                isDark ? "text-white" : "text-slate-900"
+                              }`}
+                            >
                               {persona.nombre}
                             </h3>
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono font-semibold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border shrink-0 ${
+                            isDark
+                              ? "bg-[#19253e] text-slate-300 border-slate-700"
+                              : "text-slate-400 bg-white border-slate-200"
+                          }`}
+                        >
                           {persona.id}
                         </span>
                       </div>
 
                       <div className="mb-3">
-                        <span className="text-xs font-bold text-slate-800 bg-white border border-slate-200/80 px-3 py-1.5 rounded-xl block">
-                          Especialidad: <span className="text-blue-900">{persona.especialidad}</span>
+                        <span
+                          className={`text-xs font-bold border px-3 py-1.5 rounded-xl block ${
+                            isDark
+                              ? "bg-[#19253e] text-slate-200 border-slate-700/90"
+                              : "text-slate-800 bg-white border-slate-200/80"
+                          }`}
+                        >
+                          Especialidad:{" "}
+                          <span className={isDark ? "text-blue-400" : "text-blue-900"}>
+                            {persona.especialidad}
+                          </span>
                         </span>
                       </div>
 
-                      <p className="text-slate-600 text-xs leading-relaxed">
+                      <p className={`text-xs leading-relaxed ${isDark ? "text-slate-300" : "text-slate-600"}`}>
                         {persona.descripcion}
                       </p>
                     </div>
                   </div>
 
-                  <div className="bg-white px-5 py-3.5 border-t border-slate-200/80 flex justify-between items-center text-xs">
+                  <div
+                    className={`px-5 py-3.5 border-t flex justify-between items-center text-xs ${
+                      isDark
+                        ? "bg-[#162036] border-slate-800"
+                        : "bg-white border-slate-200/80"
+                    }`}
+                  >
                     <div>
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">
                         Cédula
                       </span>
-                      <span className="text-slate-700 font-mono font-bold text-[11px]">
+                      <span
+                        className={`font-mono font-bold text-[11px] ${
+                          isDark ? "text-slate-200" : "text-slate-700"
+                        }`}
+                      >
                         {persona.cedula}
                       </span>
                     </div>
                     <a
                       href={`tel:${persona.telefono}`}
-                      className="btn-interactive bg-blue-950 hover:bg-blue-800 text-white font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs"
+                      className={`btn-interactive font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs text-white ${
+                        isDark ? "bg-blue-600 hover:bg-blue-500" : "bg-blue-950 hover:bg-blue-800"
+                      }`}
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span>{persona.telefono}</span>

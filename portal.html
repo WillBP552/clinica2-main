@@ -182,27 +182,20 @@
       animation: modalPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* ================= Modo Oscuro (Dark Mode) ================= */
+    /* ==========================================================================
+       Modo Oscuro Institucional Rediseñado desde Cero (.theme-dark)
+       ========================================================================== */
     .theme-dark {
       background-color: #070b14 !important;
       color: #e2e8f0 !important;
     }
+    .theme-dark header nav,
     .theme-dark nav,
-    .theme-dark #mobile-nav-menu {
-      background-color: rgba(15, 23, 42, 0.92) !important;
+    .theme-dark #mobile-nav-menu,
+    .theme-dark header > div.lg\:hidden {
+      background-color: rgba(15, 23, 42, 0.94) !important;
       border-color: #1e293b !important;
-    }
-    .theme-dark nav h1,
-    .theme-dark h2,
-    .theme-dark h3,
-    .theme-dark h4 {
-      color: #f8fafc !important;
-    }
-    .theme-dark nav p,
-    .theme-dark .text-blue-900,
-    .theme-dark .text-blue-800,
-    .theme-dark .text-blue-700 {
-      color: #60a5fa !important;
+      color: #e2e8f0 !important;
     }
     .theme-dark .nav-link-animated {
       color: #cbd5e1 !important;
@@ -214,73 +207,121 @@
     .theme-dark .nav-link-animated::after {
       background-color: #60a5fa !important;
     }
-    .theme-dark #equipo > div,
-    .theme-dark .card-animate,
-    .theme-dark #citas .lg\:col-span-7 {
+    .theme-dark #equipo > div {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7) !important;
+    }
+    .theme-dark #servicios .card-animate {
       background-color: #0f172a !important;
       border-color: #1e293b !important;
       color: #e2e8f0 !important;
     }
+    .theme-dark #equipo .card-animate {
+      background-color: #131c31 !important;
+      border-color: #23324f !important;
+      color: #e2e8f0 !important;
+    }
     .theme-dark .card-animate:hover {
+      background-color: #17233d !important;
       border-color: #3b82f6 !important;
-      box-shadow: 0 18px 32px -8px rgba(0, 0, 0, 0.6) !important;
+      box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.65) !important;
     }
-    .theme-dark .text-slate-600,
-    .theme-dark .text-slate-700,
-    .theme-dark .text-slate-500 {
-      color: #94a3b8 !important;
-    }
-    .theme-dark .text-slate-800,
-    .theme-dark .text-slate-900 {
-      color: #f1f5f9 !important;
-    }
+    .theme-dark .bg-white,
+    .theme-dark .bg-white\/90,
+    .theme-dark .bg-white\/95,
     .theme-dark .bg-slate-50,
     .theme-dark .bg-slate-50\/90,
     .theme-dark .bg-slate-50\/70,
     .theme-dark .bg-slate-100,
-    .theme-dark .bg-slate-100\/80,
-    .theme-dark .bg-white {
-      background-color: #162033 !important;
-      border-color: #26354f !important;
+    .theme-dark .bg-slate-100\/80 {
+      background-color: #19253e !important;
+      border-color: #283a5e !important;
       color: #e2e8f0 !important;
+    }
+    .theme-dark #equipo > div.bg-white {
+      background-color: #0b1120 !important;
+      border-color: #1e293b !important;
+    }
+    .theme-dark #citas .lg\:col-span-7,
+    .theme-dark .modal-panel-animate.bg-white {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    .theme-dark h1,
+    .theme-dark h2,
+    .theme-dark h3,
+    .theme-dark h4,
+    .theme-dark .text-slate-900,
+    .theme-dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    .theme-dark .text-slate-700,
+    .theme-dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    .theme-dark .text-slate-500,
+    .theme-dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    .theme-dark .text-blue-950,
+    .theme-dark .text-blue-900,
+    .theme-dark .text-blue-800,
+    .theme-dark .text-blue-700 {
+      color: #60a5fa !important;
+    }
+    .theme-dark .bg-blue-50,
+    .theme-dark .bg-blue-50\/80 {
+      background-color: rgba(30, 64, 175, 0.32) !important;
+      border-color: rgba(96, 165, 250, 0.35) !important;
+      color: #93c5fd !important;
+    }
+    .theme-dark .bg-teal-50 {
+      background-color: rgba(15, 118, 110, 0.35) !important;
+      border-color: rgba(45, 212, 191, 0.35) !important;
+      color: #5eead4 !important;
     }
     .theme-dark .border-slate-100,
     .theme-dark .border-slate-200,
     .theme-dark .border-slate-200\/90,
-    .theme-dark .border-slate-200\/80 {
-      border-color: #1e293b !important;
-    }
-    .theme-dark .bg-blue-50,
-    .theme-dark .bg-blue-50\/80 {
-      background-color: rgba(30, 58, 138, 0.35) !important;
-      border-color: rgba(59, 130, 246, 0.35) !important;
-      color: #93c5fd !important;
-    }
-    .theme-dark .bg-teal-50 {
-      background-color: rgba(19, 78, 74, 0.45) !important;
-      border-color: rgba(45, 212, 191, 0.35) !important;
-      color: #5eead4 !important;
+    .theme-dark .border-slate-200\/80,
+    .theme-dark .border-slate-200\/70,
+    .theme-dark .border-slate-300 {
+      border-color: #243452 !important;
     }
     .theme-dark .btn-filter-pill:not(.btn-filter-active) {
-      background-color: #1e293b !important;
-      border-color: #334155 !important;
+      background-color: #162036 !important;
+      border-color: #283a5e !important;
       color: #cbd5e1 !important;
     }
     .theme-dark .btn-filter-pill:not(.btn-filter-active):hover {
-      background-color: #334155 !important;
+      background-color: #233354 !important;
+      border-color: #3b82f6 !important;
       color: #ffffff !important;
     }
     .theme-dark .btn-filter-active {
       background-color: #2563eb !important;
+      border-color: #60a5fa !important;
       color: #ffffff !important;
-      box-shadow: 0 8px 20px -3px rgba(37, 99, 235, 0.5) !important;
+      box-shadow: 0 8px 20px -3px rgba(37, 99, 235, 0.55) !important;
     }
-    .theme-dark #citas input,
-    .theme-dark #citas select,
-    .theme-dark #citas textarea {
-      background-color: #1e293b !important;
-      border-color: #334155 !important;
+    .theme-dark input,
+    .theme-dark select,
+    .theme-dark textarea {
+      background-color: #162036 !important;
+      border-color: #2d4066 !important;
       color: #f8fafc !important;
+    }
+    .theme-dark input::placeholder,
+    .theme-dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    .theme-dark input:focus,
+    .theme-dark select:focus,
+    .theme-dark textarea:focus {
+      background-color: #1b2845 !important;
+      border-color: #3b82f6 !important;
     }
 
     .skip-link {
@@ -1045,8 +1086,10 @@
         { id: "ENFERMERIA", label: "Enfermería" }
       ];
 
+      const isDark = theme === "dark";
+
       return (
-        <div className={`min-h-screen flex flex-col transition-colors duration-300 ${theme === "dark" ? "theme-dark bg-[#070b14] text-slate-100" : ""}`}>
+        <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDark ? "theme-dark bg-[#070b14] text-slate-100" : ""}`}>
           {/* Skip Link para Accesibilidad por Teclado (WCAG 2.1 AA) */}
           <a href="#inicio" className="skip-link">
             Saltar al contenido principal
@@ -1422,24 +1465,24 @@
 
           {/* SECCIÓN 2: DIRECTORIO MÉDICO Y ASISTENCIAL CON PANEL LATERAL DE ESPECIALIDADES */}
           <section id="equipo" className="py-16 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-8 mb-8 border-b border-slate-200 gap-4">
+            <div className={`max-w-7xl mx-auto rounded-3xl border shadow-sm p-6 sm:p-10 transition-colors duration-300 ${isDark ? "bg-[#0b1120] border-slate-800" : "bg-white border-slate-200/90"}`}>
+              <div className={`flex flex-col lg:flex-row lg:items-end justify-between pb-8 mb-8 border-b gap-4 ${isDark ? "border-slate-800" : "border-slate-200"}`}>
                 <div>
-                  <span className="inline-block text-blue-800 font-bold text-xs uppercase tracking-widest bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-2.5">
+                  <span className={`inline-block font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-2.5 border ${isDark ? "bg-blue-950/60 text-blue-300 border-blue-800/70" : "text-blue-800 bg-blue-50 border-blue-200"}`}>
                     Talento Humano
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  <h2 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
                     Directorio del Personal Médico y Asistencial
                   </h2>
-                  <p className="text-slate-500 text-xs sm:text-sm mt-1">
+                  <p className={`text-xs sm:text-sm mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                     Equipo profesional matriculado ante el Ministerio del Poder Popular para la Salud (MPPS).
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 self-start lg:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-blue-700"></span>
-                  <span className="text-slate-600 font-medium">Mostrando:</span>
-                  <strong className="text-slate-900 font-bold">{personalFiltrado.length} profesionales</strong>
+                <div className={`flex items-center gap-2 text-xs px-3.5 py-2 rounded-xl border self-start lg:self-auto ${isDark ? "bg-[#162036] border-slate-700 text-slate-300" : "bg-slate-100 border-slate-200 text-slate-600"}`}>
+                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span className="font-medium">Mostrando:</span>
+                  <strong className={`font-bold ${isDark ? "text-white" : "text-slate-900"}`}>{personalFiltrado.length} profesionales</strong>
                 </div>
               </div>
 
@@ -1449,20 +1492,27 @@
                   Filtrar por Especialidad Clínica
                 </span>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  {FILTER_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setFiltroPersonal(tab.id)}
-                      aria-pressed={filtroPersonal === tab.id}
-                      className={`btn-filter-pill btn-interactive px-3.5 py-2 rounded-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 ${
-                        filtroPersonal === tab.id
-                          ? "bg-blue-950 text-white btn-filter-active"
-                          : "bg-slate-50 text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-950"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                  {FILTER_TABS.map((tab) => {
+                    const active = filtroPersonal === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => setFiltroPersonal(tab.id)}
+                        aria-pressed={active}
+                        className={`btn-filter-pill btn-interactive px-3.5 py-2 rounded-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 ${
+                          active
+                            ? isDark
+                              ? "bg-blue-600 text-white border border-blue-400 btn-filter-active"
+                              : "bg-blue-950 text-white btn-filter-active"
+                            : isDark
+                            ? "bg-[#162036] text-slate-200 border border-slate-700 hover:bg-[#233354] hover:border-blue-500 hover:text-white"
+                            : "bg-slate-50 text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-950"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1474,7 +1524,11 @@
                     <div
                       key={`${filtroPersonal}-${persona.id}`}
                       style={{ animationDelay: `${idx * 35}ms` }}
-                      className="card-animate group bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-blue-700/50 overflow-hidden flex flex-col justify-between"
+                      className={`card-animate group rounded-2xl border overflow-hidden flex flex-col justify-between transition-colors ${
+                        isDark
+                          ? "bg-[#131c31] hover:bg-[#17233d] border-slate-800 hover:border-blue-500/70"
+                          : "bg-slate-50/70 hover:bg-white border-slate-200/90 hover:border-blue-700/50"
+                      }`}
                     >
                       <div>
                         {/* Franja Superior de Identificación */}
@@ -1484,56 +1538,60 @@
                           <div className="flex items-start justify-between gap-3 mb-3.5">
                             <div className="flex items-center gap-3.5">
                               {/* Avatar Minimalista con Indicador */}
-                              <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0 group-hover:border-blue-300 transition-colors">
+                              <div className={`w-14 h-14 rounded-2xl border shadow-2xs flex items-center justify-center shrink-0 group-hover:border-blue-300 transition-colors ${isDark ? "bg-[#19253e] border-slate-700" : "bg-white border-slate-200"}`}>
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
                                   viewBox="0 0 80 80"
                                   className="w-10 h-10 text-slate-400"
                                   fill="none"
                                 >
-                                  <circle cx="40" cy="40" r="40" fill="#e2e8f0" />
-                                  <circle cx="40" cy="30" r="13" fill="#64748b" />
-                                  <ellipse cx="40" cy="68" rx="22" ry="14" fill="#64748b" />
+                                  <circle cx="40" cy="40" r="40" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+                                  <circle cx="40" cy="30" r="13" fill={isDark ? "#94a3b8" : "#64748b"} />
+                                  <ellipse cx="40" cy="68" rx="22" ry="14" fill={isDark ? "#94a3b8" : "#64748b"} />
                                 </svg>
                               </div>
                               <div>
-                                <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1 ${
+                                <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1 border ${
                                   esEnfermeria
-                                    ? "bg-teal-50 text-teal-800 border border-teal-200"
-                                    : "bg-blue-50 text-blue-900 border border-blue-200"
+                                    ? isDark
+                                      ? "bg-teal-950/70 text-teal-300 border-teal-700/60"
+                                      : "bg-teal-50 text-teal-800 border-teal-200"
+                                    : isDark
+                                    ? "bg-blue-950/70 text-blue-300 border-blue-700/60"
+                                    : "bg-blue-50 text-blue-900 border-blue-200"
                                 }`}>
                                   {persona.cargo}
                                 </span>
-                                <h3 className="font-extrabold text-slate-900 text-sm leading-snug">
+                                <h3 className={`font-extrabold text-sm leading-snug ${isDark ? "text-white" : "text-slate-900"}`}>
                                   {persona.nombre}
                                 </h3>
                               </div>
                             </div>
-                            <span className="text-[10px] font-mono font-semibold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                            <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border shrink-0 ${isDark ? "bg-[#19253e] text-slate-300 border-slate-700" : "text-slate-400 bg-white border-slate-200"}`}>
                               {persona.id}
                             </span>
                           </div>
 
                           <div className="mb-3">
-                            <span className="text-xs font-bold text-slate-800 bg-white border border-slate-200/80 px-3 py-1.5 rounded-xl block">
-                              Especialidad: <span className="text-blue-900">{persona.especialidad}</span>
+                            <span className={`text-xs font-bold border px-3 py-1.5 rounded-xl block ${isDark ? "bg-[#19253e] text-slate-200 border-slate-700/90" : "text-slate-800 bg-white border-slate-200/80"}`}>
+                              Especialidad: <span className={isDark ? "text-blue-400" : "text-blue-900"}>{persona.especialidad}</span>
                             </span>
                           </div>
 
-                          <p className="text-slate-600 text-xs leading-relaxed">
+                          <p className={`text-xs leading-relaxed ${isDark ? "text-slate-300" : "text-slate-600"}`}>
                             {persona.descripcion}
                           </p>
                         </div>
                       </div>
 
-                      <div className="bg-white px-5 py-3.5 border-t border-slate-200/80 flex justify-between items-center text-xs">
+                      <div className={`px-5 py-3.5 border-t flex justify-between items-center text-xs ${isDark ? "bg-[#162036] border-slate-800" : "bg-white border-slate-200/80"}`}>
                         <div>
                           <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Cédula</span>
-                          <span className="text-slate-700 font-mono font-bold text-[11px]">{persona.cedula}</span>
+                          <span className={`font-mono font-bold text-[11px] ${isDark ? "text-slate-200" : "text-slate-700"}`}>{persona.cedula}</span>
                         </div>
                         <a
                           href={`tel:${persona.telefono}`}
-                          className="btn-interactive bg-blue-950 hover:bg-blue-800 text-white font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs"
+                          className={`btn-interactive text-white font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs ${isDark ? "bg-blue-600 hover:bg-blue-500" : "bg-blue-950 hover:bg-blue-800"}`}
                         >
                           <Icons.Phone />
                           <span>{persona.telefono}</span>

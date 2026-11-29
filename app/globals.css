@@ -219,31 +219,24 @@ html {
   animation: modalPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ================= Modo Oscuro (Dark Mode) ================= */
+/* ==========================================================================
+   Modo Oscuro Institucional Rediseñado desde Cero (.theme-dark)
+   ========================================================================== */
 .theme-dark {
   background-color: #070b14 !important;
   color: #e2e8f0 !important;
 }
+
+/* 1. Barra de Navegación Superior y Menú Móvil */
 .theme-dark header nav,
 .theme-dark nav,
-.theme-dark #mobile-nav-menu {
-  background-color: rgba(15, 23, 42, 0.92) !important;
+.theme-dark #mobile-nav-menu,
+.theme-dark header > div.lg\:hidden {
+  background-color: rgba(15, 23, 42, 0.94) !important;
   border-color: #1e293b !important;
+  color: #e2e8f0 !important;
 }
-.theme-dark nav h1,
-.theme-dark h2,
-.theme-dark h3,
-.theme-dark h4 {
-  color: #f8fafc !important;
-}
-.theme-dark nav p,
-.theme-dark .text-blue-950,
-.theme-dark .text-blue-900,
-.theme-dark .text-blue-800,
-.theme-dark .text-blue-700,
-.theme-dark .text-teal-800 {
-  color: #60a5fa !important;
-}
+
 .theme-dark .nav-link-animated {
   color: #cbd5e1 !important;
 }
@@ -254,28 +247,32 @@ html {
 .theme-dark .nav-link-animated::after {
   background-color: #60a5fa !important;
 }
-.theme-dark #equipo > div,
-.theme-dark .card-animate,
-.theme-dark #citas .lg\:col-span-7,
-.theme-dark footer {
+
+/* 2. Contenedor Principal del Directorio Médico (#equipo) */
+.theme-dark #equipo > div {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* 3. Tarjetas de Servicios (#servicios) y Tarjetas de Médicos (#equipo) */
+.theme-dark #servicios .card-animate {
   background-color: #0f172a !important;
   border-color: #1e293b !important;
   color: #e2e8f0 !important;
 }
+.theme-dark #equipo .card-animate {
+  background-color: #131c31 !important;
+  border-color: #23324f !important;
+  color: #e2e8f0 !important;
+}
 .theme-dark .card-animate:hover {
+  background-color: #17233d !important;
   border-color: #3b82f6 !important;
-  box-shadow: 0 18px 32px -8px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.65) !important;
 }
-.theme-dark .text-slate-600,
-.theme-dark .text-slate-700,
-.theme-dark .text-slate-500,
-.theme-dark .text-slate-400 {
-  color: #94a3b8 !important;
-}
-.theme-dark .text-slate-800,
-.theme-dark .text-slate-900 {
-  color: #f1f5f9 !important;
-}
+
+/* 4. Elementos Internos con Fondo Claro dentro de Tarjetas y Secciones */
 .theme-dark .bg-white,
 .theme-dark .bg-white\/90,
 .theme-dark .bg-white\/95,
@@ -284,56 +281,111 @@ html {
 .theme-dark .bg-slate-50\/70,
 .theme-dark .bg-slate-100,
 .theme-dark .bg-slate-100\/80 {
-  background-color: #162033 !important;
-  border-color: #26354f !important;
+  background-color: #19253e !important;
+  border-color: #283a5e !important;
   color: #e2e8f0 !important;
 }
+
+/* El contenedor maestro #equipo > div debe mantenerse más oscuro que sus tarjetas internas */
+.theme-dark #equipo > div.bg-white {
+  background-color: #0b1120 !important;
+  border-color: #1e293b !important;
+}
+
+/* 5. Sección de Solicitud de Citas (#citas) y Modales */
+.theme-dark #citas .lg\:col-span-7,
+.theme-dark .modal-panel-animate.bg-white {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+/* 6. Tipografías yJerarquía de Textos en Modo Oscuro */
+.theme-dark h1,
+.theme-dark h2,
+.theme-dark h3,
+.theme-dark h4,
+.theme-dark .text-slate-900,
+.theme-dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+.theme-dark .text-slate-700,
+.theme-dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+.theme-dark .text-slate-500,
+.theme-dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.theme-dark .text-blue-950,
+.theme-dark .text-blue-900,
+.theme-dark .text-blue-800,
+.theme-dark .text-blue-700 {
+  color: #60a5fa !important;
+}
+
+/* 7. Etiquetas de Especialidad y Rol (Azul Médico / Verde Enfermería) */
+.theme-dark .bg-blue-50,
+.theme-dark .bg-blue-50\/80 {
+  background-color: rgba(30, 64, 175, 0.32) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #93c5fd !important;
+}
+
+.theme-dark .bg-teal-50 {
+  background-color: rgba(15, 118, 110, 0.35) !important;
+  border-color: rgba(45, 212, 191, 0.35) !important;
+  color: #5eead4 !important;
+}
+
+/* 8. Bordes y Divisores */
 .theme-dark .border-slate-100,
 .theme-dark .border-slate-200,
 .theme-dark .border-slate-200\/90,
 .theme-dark .border-slate-200\/80,
 .theme-dark .border-slate-200\/70,
 .theme-dark .border-slate-300 {
-  border-color: #1e293b !important;
+  border-color: #243452 !important;
 }
-.theme-dark .bg-blue-50,
-.theme-dark .bg-blue-50\/80 {
-  background-color: rgba(30, 58, 138, 0.35) !important;
-  border-color: rgba(59, 130, 246, 0.35) !important;
-  color: #93c5fd !important;
-}
-.theme-dark .bg-teal-50 {
-  background-color: rgba(19, 78, 74, 0.45) !important;
-  border-color: rgba(45, 212, 191, 0.35) !important;
-  color: #5eead4 !important;
-}
+
+/* 9. Botones de Filtro por Especialidad */
 .theme-dark .btn-filter-pill:not(.btn-filter-active) {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
+  background-color: #162036 !important;
+  border-color: #283a5e !important;
   color: #cbd5e1 !important;
 }
 .theme-dark .btn-filter-pill:not(.btn-filter-active):hover {
-  background-color: #334155 !important;
+  background-color: #233354 !important;
+  border-color: #3b82f6 !important;
   color: #ffffff !important;
 }
 .theme-dark .btn-filter-active {
   background-color: #2563eb !important;
+  border-color: #60a5fa !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 20px -3px rgba(37, 99, 235, 0.5) !important;
+  box-shadow: 0 8px 20px -3px rgba(37, 99, 235, 0.55) !important;
 }
+
+/* 10. Inputs, Selects y Textareas */
 .theme-dark input,
 .theme-dark select,
-.theme-dark textarea,
-.theme-dark #citas input,
-.theme-dark #citas select,
-.theme-dark #citas textarea {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
+.theme-dark textarea {
+  background-color: #162036 !important;
+  border-color: #2d4066 !important;
   color: #f8fafc !important;
 }
 .theme-dark input::placeholder,
 .theme-dark textarea::placeholder {
   color: #64748b !important;
+}
+.theme-dark input:focus,
+.theme-dark select:focus,
+.theme-dark textarea:focus {
+  background-color: #1b2845 !important;
+  border-color: #3b82f6 !important;
 }
 
 body {
