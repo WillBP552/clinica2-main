@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hospital de Clínicas San Jorge | Portal & Historia Clínica Digital",
-  description: "Portal Institucional, Servicios Médicos Hospitalarios y Sistema de Historia Clínica Digital de la Clínica San Jorge.",
+  title: "Clínica San Jorge - Portal Institucional y Servicios Médicos",
+  description: "Portal Institucional, Servicios Médicos Hospitalarios y Sistema de Historia Clínica Digital de la Clínica San Jorge C.A.",
   icons: {
     icon: "/logo-hcsj.jpg",
     apple: "/logo-hcsj.jpg",
