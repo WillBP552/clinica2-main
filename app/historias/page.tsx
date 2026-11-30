@@ -1651,11 +1651,7 @@ export default function HistoriasClinicasPage() {
         {/* ================= Vista Condicional: Formulario de Personal Médico vs Hoja de Historia Clínica ================= */}
         {activeView === "personal" ? (
           <main className="flex-1 w-full bg-white rounded-2xl shadow-md p-6 sm:p-10 hcsj-sheet">
-            <div
-              className={`flex items-center gap-4 border-b border-dotted pb-3 ${
-                isDark ? "border-slate-800" : "border-slate-300"
-              }`}
-            >
+            <div className="flex items-center gap-4 border-b-2 border-blue-700 pb-3.5 mb-5">
               <div className="w-14 h-14 border border-slate-200 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
                 <img src="/logo-hcsj.jpg" alt="HCSJ" className="w-full h-full object-contain rounded-lg" />
               </div>
