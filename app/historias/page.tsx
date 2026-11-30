@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Printer,
+  FileText,
   FileDown,
   Save,
   Plus,
@@ -12,176 +13,36 @@ import {
   Search,
   ChevronDown,
   ChevronRight,
-  ExternalLink,
-  ArrowLeft,
+  LogOut,
   AlertTriangle,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
-
-const DRAFT = "hcsj.borrador.v1";
-const STORE = "hcsj.historias.v1";
-const PACI = "hcsj.pacientes.v1";
-const DB_NAME = "hcsj-adjuntos";
-const DB_STORE = "archivos";
-
-function uid() {
-  if (typeof window !== "undefined" && window.crypto && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-}
-
-function uidPac() {
-  return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-
-function num(v: any) {
-  const n = parseFloat(String(v == null ? "" : v).replace(",", "."));
-  return isFinite(n) ? n : null;
-}
-
-function esc(s: any) {
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function fechaCorta(iso: string) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  return m ? m[3] + "/" + m[2] + "/" + m[1] : iso || "";
-}
-
-function normNombre(s: string) {
-  return String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function nombreArchivo(c: Record<string, any>) {
-  return (
-    (c.expediente || c.nombres || "historia")
-      .toString()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40)
-      .toLowerCase() || "historia"
-  );
-}
-
-function fmtSize(b: number) {
-  if (b < 1024) return b + " B";
-  if (b < 1048576) return (b / 1024).toFixed(0) + " KB";
-  return (b / 1048576).toFixed(1) + " MB";
-}
-
-function extOf(name: string) {
-  const m = /\.([a-z0-9]+)$/i.exec(name || "");
-  return m ? m[1].toUpperCase().slice(0, 4) : "FILE";
-}
-
-// ================= IndexedDB Helpers =================
-function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      return reject(new Error("Sin IndexedDB"));
-    }
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(DB_STORE)) {
-        db.createObjectStore(DB_STORE, { keyPath: "pk", autoIncrement: true });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-function tx<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => any): Promise<T> {
-  return openDB().then(
-    (db) =>
-      new Promise((res, rej) => {
-        const t = db.transaction(DB_STORE, mode);
-        const store = t.objectStore(DB_STORE);
-        let out: any;
-        try {
-          out = fn(store);
-        } catch (e) {
-          db.close();
-          return rej(e);
-        }
-        t.oncomplete = () => {
-          db.close();
-          res(out && out.result !== undefined ? out.result : out);
-        };
-        t.onerror = () => {
-          db.close();
-          rej(t.error);
-        };
-      })
-  );
-}
-
-const dbAdd = (rec: any) => tx("readwrite", (s) => s.add(rec));
-const dbAll = () => tx<any[]>("readonly", (s) => s.getAll());
-const dbDelete = (pk: number) => tx("readwrite", (s) => s.delete(pk));
-
-const DEFAULT_CAMPOS: Record<string, any> = {
-  _id: "",
-  _paciente: "",
-  expediente: "",
-  fecha_ingreso: new Date().toISOString().slice(0, 10),
-  nombres: "",
-  edad: "",
-  fecha_nac: "",
-  ocupacion: "",
-  empresa: "",
-  cargo: "",
-  ant_patologicos: "",
-  tabaco: "",
-  tabaco_n: "",
-  tabaco_edad: "",
-  alcohol: "",
-  drogas: "",
-  drogas_cual: "",
-  sueno: "",
-  sueno_ritmo: "",
-  hobby: "",
-  actividad: "",
-  dieta: "",
-  fam_padre: "",
-  fam_madre: "",
-  fam_hermanos: "",
-  fam_consanguineos: "",
-  f_pulmonar: false,
-  f_cancer: false,
-  f_dm: false,
-  f_cardio: false,
-  f_hta: false,
-  f_malf: false,
-  f_osteo: false,
-  f_epilepsia: false,
-  f_lues: false,
-  f_atopia: false,
-  f_farmaco: false,
-  f_mental: false,
-  f_otros: false,
-  ocupacional: "",
-  medico: "",
-  colegiacion: "",
-  recibido_por: "",
-  recibido_parentesco: "",
-};
+import {
+  DRAFT,
+  STORE,
+  PACI,
+  THEME_KEY,
+  STAFF_STORE_KEY,
+  FIELD_LABELS,
+  COL_LABELS,
+  DEFAULT_CAMPOS,
+  DEFAULT_PERSONAL_SALUD,
+  uid,
+  uidPac,
+  num,
+  fechaCorta,
+  normNombre,
+  nombreArchivo,
+  fmtSize,
+  extOf,
+  nextStaffId,
+} from "@/lib/clinic-data";
+import { buildDocxFromData, buildPdfBlobFromData } from "@/lib/clinical-exporters";
+import { dbAdd, dbAll, dbDelete } from "@/lib/clinical-attachments";
 
 export default function HistoriasClinicasPage() {
+  const router = useRouter();
   const [campos, setCampos] = useState<Record<string, any>>(() => ({
     ...DEFAULT_CAMPOS,
     _id: uid(),
@@ -207,13 +68,32 @@ export default function HistoriasClinicasPage() {
   const [pacientesAbiertos, setPacientesAbiertos] = useState<Record<string, boolean>>({});
   const [storeData, setStoreData] = useState<Record<string, any>>({});
   const [pacData, setPacData] = useState<Record<string, any>>({});
-  const [nombreInvalido, setNombreInvalido] = useState<boolean>(false);
-  const [printDate, setPrintDate] = useState<string>("");
+  const [missingFields, setMissingFields] = useState<Record<string, string>>({});
+  const [validationBanner, setValidationBanner] = useState<string>("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [adminSession, setAdminSession] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState<boolean>(false);
   const [gateUser, setGateUser] = useState<string>("");
+  const [gateEmail, setGateEmail] = useState<string>("");
   const [gatePass, setGatePass] = useState<string>("");
   const [gateError, setGateError] = useState<string>("");
+
+  // Estado de vista activa ('historia' | 'personal') y gestión del Directorio de Personal Médico
+  const [activeView, setActiveView] = useState<"historia" | "personal">("historia");
+  const [staffList, setStaffList] = useState<any[]>(DEFAULT_PERSONAL_SALUD);
+  const [staffSearch, setStaffSearch] = useState<string>("");
+  const [activeStaffId, setActiveStaffId] = useState<string | null>(null);
+  const [staffForm, setStaffForm] = useState({
+    id: "PER-021",
+    nombre: "",
+    cargo: "Médico Especialista",
+    especialidad: "",
+    cedulaTipo: "V-",
+    cedula: "",
+    telefono: "",
+    descripcion: "",
+  });
+  const [staffErrors, setStaffErrors] = useState<Record<string, string>>({});
 
   const toastTimerRef = useRef<any>(null);
   const draftTimerRef = useRef<any>(null);
@@ -225,7 +105,7 @@ export default function HistoriasClinicasPage() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => {
       setToastOn(false);
-    }, 2500);
+    }, 3000);
   }, []);
 
   const refreshAttachments = useCallback(async (currentId: string) => {
@@ -236,9 +116,24 @@ export default function HistoriasClinicasPage() {
     try {
       const all = (await dbAll()) || [];
       setAdjuntos(all.filter((r) => r.historiaId === currentId));
-    } catch (e) {
+    } catch {
       setAdjuntos([]);
     }
+  }, []);
+
+  // Sincronización con el tema elegido en el Portal Principal
+  useEffect(() => {
+    const syncTheme = () => {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") {
+          setTheme(saved);
+        }
+      } catch {}
+    };
+    syncTheme();
+    window.addEventListener("storage", syncTheme);
+    return () => window.removeEventListener("storage", syncTheme);
   }, []);
 
   // Cargar datos al montar
@@ -270,7 +165,7 @@ export default function HistoriasClinicasPage() {
       } else {
         setAdminSession(null);
       }
-    } catch (e) {
+    } catch {
       setAdminSession(null);
     } finally {
       setAuthChecked(true);
@@ -279,12 +174,24 @@ export default function HistoriasClinicasPage() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || "{}") || {};
       setStoreData(s);
-    } catch (e) {}
+    } catch {}
 
     try {
       const p = JSON.parse(localStorage.getItem(PACI) || "{}") || {};
       setPacData(p);
-    } catch (e) {}
+    } catch {}
+
+    try {
+      const savedStaff = localStorage.getItem(STAFF_STORE_KEY);
+      if (savedStaff) {
+        const parsedStaff = JSON.parse(savedStaff);
+        if (Array.isArray(parsedStaff)) {
+          setStaffList(parsedStaff);
+        }
+      } else {
+        localStorage.setItem(STAFF_STORE_KEY, JSON.stringify(DEFAULT_PERSONAL_SALUD));
+      }
+    } catch {}
 
     try {
       const draft = JSON.parse(localStorage.getItem(DRAFT) || "null");
@@ -297,36 +204,17 @@ export default function HistoriasClinicasPage() {
         refreshAttachments(draft.campos._id);
         return;
       }
-    } catch (e) {}
+    } catch {}
 
     refreshAttachments(campos._id);
   }, [refreshAttachments]);
 
-  // Actualizar fecha de impresión
-  useEffect(() => {
-    const handleBeforePrint = () => {
-      const d = new Date();
-      setPrintDate(
-        "Impreso: " +
-          d.toLocaleDateString("es-HN") +
-          " " +
-          d.toLocaleTimeString("es-HN", { hour: "2-digit", minute: "2-digit" })
-      );
-    };
-    window.addEventListener("beforeprint", handleBeforePrint);
-    return () => window.removeEventListener("beforeprint", handleBeforePrint);
-  }, []);
-
-  // Atajos de teclado Ctrl+S y Ctrl+P
+  // Atajo de teclado Ctrl+S
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         guardarHistoria();
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
-        e.preventDefault();
-        window.print();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -356,7 +244,7 @@ export default function HistoriasClinicasPage() {
           };
           localStorage.setItem(DRAFT, JSON.stringify(draftPayload));
           setSaveStatus("Borrador guardado");
-        } catch (e) {
+        } catch {
           setSaveStatus("⚠ Sin espacio");
         }
       }, 350);
@@ -365,8 +253,16 @@ export default function HistoriasClinicasPage() {
   );
 
   const handleCampoChange = (key: string, value: any) => {
-    if (key === "nombres" && value) setNombreInvalido(false);
-    let nextCampos = { ...campos, [key]: value };
+    if (String(value || "").trim()) {
+      setMissingFields((prev) => {
+        if (!prev[key]) return prev;
+        const copy = { ...prev };
+        delete copy[key];
+        return copy;
+      });
+    }
+
+    const nextCampos = { ...campos, [key]: value };
 
     // Cálculo automático de edad si cambia fecha_nac
     if (key === "fecha_nac" && value) {
@@ -378,6 +274,12 @@ export default function HistoriasClinicasPage() {
         if (m < 0 || (m === 0 && hoy.getDate() < n.getDate())) a--;
         if (a >= 0 && a < 130) {
           nextCampos.edad = String(a);
+          setMissingFields((prev) => {
+            if (!prev.edad) return prev;
+            const copy = { ...prev };
+            delete copy.edad;
+            return copy;
+          });
         }
       }
     }
@@ -387,6 +289,16 @@ export default function HistoriasClinicasPage() {
   };
 
   const handleRowChange = (table: "sv" | "evo" | "enf", index: number, col: string, val: string) => {
+    const errKey = `${table}_${index}_${col}`;
+    if (String(val || "").trim()) {
+      setMissingFields((prev) => {
+        if (!prev[errKey]) return prev;
+        const copy = { ...prev };
+        delete copy[errKey];
+        return copy;
+      });
+    }
+
     if (table === "sv") {
       const next = [...signos];
       next[index] = { ...next[index], [col]: val };
@@ -407,7 +319,10 @@ export default function HistoriasClinicasPage() {
 
   const addRow = (table: "sv" | "evo" | "enf") => {
     if (table === "sv") {
-      const next = [...signos, { fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" }];
+      const next = [
+        ...signos,
+        { fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" },
+      ];
       setSignos(next);
       queueDraft(campos, next, evolucion, enfermeria);
     } else if (table === "evo") {
@@ -424,7 +339,9 @@ export default function HistoriasClinicasPage() {
   const delRow = (table: "sv" | "evo" | "enf", index: number) => {
     if (table === "sv") {
       const next = signos.filter((_, i) => i !== index);
-      const safe = next.length ? next : [{ fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" }];
+      const safe = next.length
+        ? next
+        : [{ fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" }];
       setSignos(safe);
       queueDraft(campos, safe, evolucion, enfermeria);
     } else if (table === "evo") {
@@ -438,6 +355,85 @@ export default function HistoriasClinicasPage() {
       setEnfermeria(safe);
       queueDraft(campos, signos, evolucion, safe);
     }
+  };
+
+  /**
+   * Valida que TODO el formulario esté completamente rellenado antes de descargar .docx o .pdf
+   */
+  const validateFullFormForExport = (formatLabel: string): boolean => {
+    const errors: Record<string, string> = {};
+    const updatedCampos = { ...campos };
+    let changedAuto = false;
+
+    if (updatedCampos.tabaco === "No") {
+      if (!String(updatedCampos.tabaco_n || "").trim()) {
+        updatedCampos.tabaco_n = "N/A";
+        changedAuto = true;
+      }
+      if (!String(updatedCampos.tabaco_edad || "").trim()) {
+        updatedCampos.tabaco_edad = "N/A";
+        changedAuto = true;
+      }
+    }
+    if (updatedCampos.drogas === "No" && !String(updatedCampos.drogas_cual || "").trim()) {
+      updatedCampos.drogas_cual = "Ninguna";
+      changedAuto = true;
+    }
+    if (changedAuto) {
+      setCampos(updatedCampos);
+    }
+
+    Object.keys(FIELD_LABELS).forEach((k) => {
+      if (!String(updatedCampos[k] || "").trim()) {
+        errors[k] = `⚠ Faltó rellenar: ${FIELD_LABELS[k]}`;
+      }
+    });
+
+    const svCols = ["fecha", "hora", "ta", "pulso", "resp", "temp", "spo2", "peso", "firma"];
+    signos.forEach((row, idx) => {
+      svCols.forEach((col) => {
+        if (!String(row[col] || "").trim()) {
+          errors[`sv_${idx}_${col}`] = `Faltó: ${COL_LABELS[col]}`;
+        }
+      });
+    });
+
+    const evoCols = ["fecha", "hora", "nota", "responsable"];
+    evolucion.forEach((row, idx) => {
+      evoCols.forEach((col) => {
+        if (!String(row[col] || "").trim()) {
+          errors[`evo_${idx}_${col}`] = `Faltó: ${COL_LABELS[col]}`;
+        }
+      });
+    });
+
+    const enfCols = ["fecha", "turno", "reporte", "enfermera"];
+    enfermeria.forEach((row, idx) => {
+      enfCols.forEach((col) => {
+        if (!String(row[col] || "").trim()) {
+          errors[`enf_${idx}_${col}`] = `Faltó: ${COL_LABELS[col]}`;
+        }
+      });
+    });
+
+    setMissingFields(errors);
+    const totalMissing = Object.keys(errors).length;
+
+    if (totalMissing > 0) {
+      const msg = `⚠️ No se puede descargar el archivo ${formatLabel}: Faltan ${totalMissing} casilla(s) por rellenar (señaladas en rojo). Complete todo el formulario para continuar.`;
+      setValidationBanner(msg);
+      showToast(`⚠ Complete las ${totalMissing} casillas marcadas en rojo antes de descargar el ${formatLabel}`);
+      setTimeout(() => {
+        const firstEl = document.querySelector(".hcsj-f.invalid, td.cell-invalid");
+        if (firstEl) {
+          firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 80);
+      return false;
+    }
+
+    setValidationBanner("");
+    return true;
   };
 
   // Alertas fisiológicas automáticas
@@ -455,10 +451,14 @@ export default function HistoriasClinicasPage() {
 
     const ta = lastVal("ta").match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
     if (ta) {
-      const sys = +ta[1], dia = +ta[2];
-      if (sys >= 180 || dia >= 110) chips.push({ text: `Crisis hipertensiva ${sys}/${dia}`, type: "crit" });
-      else if (sys >= 140 || dia >= 90) chips.push({ text: `Hipertensión ${sys}/${dia}`, type: "warn" });
-      else if (sys < 90 || dia < 60) chips.push({ text: `Hipotensión ${sys}/${dia}`, type: "warn" });
+      const sys = +ta[1],
+        dia = +ta[2];
+      if (sys >= 180 || dia >= 110)
+        chips.push({ text: `Crisis hipertensiva ${sys}/${dia}`, type: "crit" });
+      else if (sys >= 140 || dia >= 90)
+        chips.push({ text: `Hipertensión ${sys}/${dia}`, type: "warn" });
+      else if (sys < 90 || dia < 60)
+        chips.push({ text: `Hipotensión ${sys}/${dia}`, type: "warn" });
     }
 
     const pul = num(lastVal("pulso"));
@@ -493,7 +493,10 @@ export default function HistoriasClinicasPage() {
 
   // Agrupación de pacientes para la barra lateral
   const gruposPacientes = useMemo(() => {
-    const grupos = new Map<string, { id: string; nombre: string; historias: Array<{ key: string; data: any }> }>();
+    const grupos = new Map<
+      string,
+      { id: string; nombre: string; historias: Array<{ key: string; data: any }> }
+    >();
 
     Object.keys(storeData).forEach((k) => {
       const d = storeData[k] || {};
@@ -509,9 +512,11 @@ export default function HistoriasClinicasPage() {
 
     return Array.from(grupos.values())
       .map((g) => {
-        const orden = g.historias.slice().sort((a, b) =>
-          String(b.data._guardado || "").localeCompare(String(a.data._guardado || ""))
-        );
+        const orden = g.historias
+          .slice()
+          .sort((a, b) =>
+            String(b.data._guardado || "").localeCompare(String(a.data._guardado || ""))
+          );
         return { ...g, historias: orden };
       })
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
@@ -539,7 +544,7 @@ export default function HistoriasClinicasPage() {
   // Vincular paciente
   const vincularPaciente = (nombres: string, pidExistente: string) => {
     const nombre = String(nombres || "").trim();
-    let currentPac = { ...pacData };
+    const currentPac = { ...pacData };
     let pid = pidExistente || "";
 
     if (pid && !currentPac[pid]) pid = "";
@@ -562,7 +567,11 @@ export default function HistoriasClinicasPage() {
 
     if (!pid) {
       pid = uidPac();
-      currentPac[pid] = { id: pid, nombre: nombre || "Sin nombre", creado: new Date().toISOString() };
+      currentPac[pid] = {
+        id: pid,
+        nombre: nombre || "Sin nombre",
+        creado: new Date().toISOString(),
+      };
     }
 
     if (nombre && currentPac[pid].nombre !== nombre) {
@@ -573,12 +582,14 @@ export default function HistoriasClinicasPage() {
     setPacData(currentPac);
     try {
       localStorage.setItem(PACI, JSON.stringify(currentPac));
-    } catch (e) {}
+    } catch {}
 
     return pid;
   };
 
   const blankForm = (presetPac?: any) => {
+    setActiveView("historia");
+    setActiveStaffId(null);
     const newId = uid();
     const hoy = new Date().toISOString().slice(0, 10);
     const newCampos = {
@@ -589,31 +600,211 @@ export default function HistoriasClinicasPage() {
       _paciente: presetPac ? presetPac.id : "",
     };
     setCampos(newCampos);
-    setSignos([{ fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" }]);
+    setSignos([
+      { fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" },
+    ]);
     setEvolucion([{ fecha: "", hora: "", nota: "", responsable: "" }]);
     setEnfermeria([{ fecha: "", turno: "", reporte: "", enfermera: "" }]);
     setAdjuntos([]);
     setSaveStatus("");
-    setNombreInvalido(false);
+    setMissingFields({});
+    setValidationBanner("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Funciones para gestión de Personal Médico (Directorio Público)
+  const saveStaffToStorage = (newList: any[]) => {
+    setStaffList(newList);
+    try {
+      localStorage.setItem(STAFF_STORE_KEY, JSON.stringify(newList));
+    } catch {}
+    try {
+      if (adminSession) {
+        window.name = JSON.stringify({
+          ...adminSession,
+          __csj_session: adminSession,
+          __csj_personal: newList,
+        });
+      }
+    } catch {}
+  };
+
+  const handleOpenNewStaffForm = () => {
+    setActiveView("personal");
+    setActiveStaffId(null);
+    setStaffErrors({});
+    setValidationBanner("");
+    setStaffForm({
+      id: nextStaffId(staffList),
+      nombre: "",
+      cargo: "",
+      especialidad: "",
+      cedulaTipo: "V-",
+      cedula: "",
+      telefono: "",
+      descripcion: "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Formulario para añadir Personal Médico abierto");
+  };
+
+  const handleOpenEditStaffForm = (persona: any) => {
+    setActiveView("personal");
+    setActiveStaffId(persona.id);
+    setStaffErrors({});
+    setValidationBanner("");
+    const rawCed = String(persona.cedula || "").trim();
+    const cedMatch = /^([VE]-)\s*(.*)$/i.exec(rawCed);
+    setStaffForm({
+      id: persona.id,
+      nombre: persona.nombre || "",
+      cargo: persona.cargo || "Médico Especialista",
+      especialidad: persona.especialidad || "",
+      cedulaTipo: cedMatch ? cedMatch[1].toUpperCase() : "V-",
+      cedula: cedMatch ? cedMatch[2] : rawCed,
+      telefono: persona.telefono || "",
+      descripcion: persona.descripcion || "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleDeleteStaff = (id: string) => {
+    const target = staffList.find((p) => p.id === id);
+    if (!target) return;
+    if (
+      !window.confirm(
+        `¿Quitar a "${target.nombre}" (${target.especialidad}) del Directorio del Personal Médico y Asistencial en el portal público?`
+      )
+    ) {
+      return;
+    }
+    const updated = staffList.filter((p) => p.id !== id);
+    saveStaffToStorage(updated);
+    if (activeStaffId === id) {
+      setActiveStaffId(null);
+      setStaffForm({
+        id: nextStaffId(updated),
+        nombre: "",
+        cargo: "Médico Especialista",
+        especialidad: "",
+        cedulaTipo: "V-",
+        cedula: "",
+        telefono: "",
+        descripcion: "",
+      });
+    }
+    showToast(`Eliminado del directorio público: ${target.nombre}`);
+  };
+
+  const handleSaveStaffForm = (e: React.FormEvent) => {
+    e.preventDefault();
+    const telDigits = staffForm.telefono.replace(/\D/g, "");
+    if (
+      !staffForm.nombre.trim() ||
+      !staffForm.cargo.trim() ||
+      !staffForm.especialidad.trim() ||
+      !staffForm.cedula.trim() ||
+      !/\d/.test(staffForm.cedula) ||
+      telDigits.length < 11 ||
+      !staffForm.descripcion.trim()
+    ) {
+      showToast("Complete todas las casillas del formulario para poder guardar");
+      return;
+    }
+
+    const assignedId = activeStaffId || nextStaffId(staffList);
+    const tipoCed = (staffForm.cedulaTipo || "V-").toUpperCase();
+    const numCed = staffForm.cedula.trim().replace(/^[VE]-\s*/i, "").toUpperCase();
+    const record = {
+      id: assignedId,
+      nombre: staffForm.nombre.trim(),
+      cargo: staffForm.cargo.trim(),
+      especialidad: staffForm.especialidad.trim(),
+      cedula: `${tipoCed}${numCed}`,
+      telefono: staffForm.telefono.trim(),
+      descripcion: staffForm.descripcion.trim(),
+    };
+
+    const idx = staffList.findIndex((p) => p.id === record.id);
+    const updated = [...staffList];
+    if (idx >= 0) {
+      updated[idx] = record;
+    } else {
+      updated.push(record);
+    }
+
+    saveStaffToStorage(updated);
+    setActiveStaffId(record.id);
+    showToast(`✓ Guardado en el Directorio Público: ${record.nombre}`);
+  };
+
+  const staffFiltrados = useMemo(() => {
+    const q = normNombre(staffSearch);
+    if (!q) return staffList;
+    return staffList.filter(
+      (p) =>
+        normNombre(p.nombre).includes(q) ||
+        normNombre(p.especialidad).includes(q) ||
+        normNombre(p.cargo).includes(q) ||
+        normNombre(p.id).includes(q)
+    );
+  }, [staffList, staffSearch]);
+
   const guardarHistoria = () => {
-    if (!String(campos.nombres || "").trim()) {
-      setNombreInvalido(true);
-      showToast("Nombre y apellido es obligatorio");
+    setMissingFields({});
+    setValidationBanner("");
+
+    const updatedCampos = { ...campos };
+    let changedAuto = false;
+    if (updatedCampos.tabaco === "No") {
+      if (!String(updatedCampos.tabaco_n || "").trim()) {
+        updatedCampos.tabaco_n = "N/A";
+        changedAuto = true;
+      }
+      if (!String(updatedCampos.tabaco_edad || "").trim()) {
+        updatedCampos.tabaco_edad = "N/A";
+        changedAuto = true;
+      }
+    }
+    if (updatedCampos.drogas === "No" && !String(updatedCampos.drogas_cual || "").trim()) {
+      updatedCampos.drogas_cual = "Ninguna";
+      changedAuto = true;
+    }
+    if (changedAuto) {
+      setCampos(updatedCampos);
+    }
+
+    const hasEmptyField = Object.keys(FIELD_LABELS).some(
+      (k) => !String(updatedCampos[k] || "").trim()
+    );
+    const svCols = ["fecha", "hora", "ta", "pulso", "resp", "temp", "spo2", "peso", "firma"];
+    const hasEmptySv = signos.some((row) =>
+      svCols.some((col) => !String(row[col] || "").trim())
+    );
+    const evoCols = ["fecha", "hora", "nota", "responsable"];
+    const hasEmptyEvo = evolucion.some((row) =>
+      evoCols.some((col) => !String(row[col] || "").trim())
+    );
+    const enfCols = ["fecha", "turno", "reporte", "enfermera"];
+    const hasEmptyEnf = enfermeria.some((row) =>
+      enfCols.some((col) => !String(row[col] || "").trim())
+    );
+
+    if (hasEmptyField || hasEmptySv || hasEmptyEvo || hasEmptyEnf) {
+      showToast("Complete todas las casillas del formulario para poder guardar");
       return;
     }
 
-    const fn = campos.fecha_nac;
-    const fi = campos.fecha_ingreso;
+    const fn = updatedCampos.fecha_nac;
+    const fi = updatedCampos.fecha_ingreso;
     if (fn && fi && fn > fi) {
-      alert("La fecha de nacimiento es posterior a la fecha de ingreso. Revisa las fechas.");
+      showToast("La fecha de nacimiento es posterior a la fecha de ingreso");
       return;
     }
 
-    const ed = num(campos.edad);
+    const ed = num(updatedCampos.edad);
     if (ed !== null && (ed < 0 || ed > 120)) {
-      alert("La edad debe estar entre 0 y 120 años.");
+      showToast("La edad debe estar entre 0 y 120 años");
       return;
     }
 
@@ -624,7 +815,9 @@ export default function HistoriasClinicasPage() {
       const dup = Object.keys(storeData).find(
         (k) =>
           k !== key &&
-          String((storeData[k].campos || {}).expediente || "").trim().toLowerCase() === exp
+          String((storeData[k].campos || {}).expediente || "")
+            .trim()
+            .toLowerCase() === exp
       );
       if (dup) {
         const other = (storeData[dup].campos || {}).nombres || "sin nombre";
@@ -659,19 +852,19 @@ export default function HistoriasClinicasPage() {
 
     try {
       localStorage.setItem(STORE, JSON.stringify(nextStore));
-    } catch (e) {
+    } catch {
       showToast("No hay espacio suficiente en localStorage");
       return;
     }
 
     setPacientesAbiertos((prev) => ({ ...prev, [pid]: true }));
-    const hora = new Date().toLocaleTimeString("es-HN", { hour: "2-digit", minute: "2-digit" });
+    const hora = new Date().toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
 
     if (eraNueva) {
       blankForm();
       try {
         localStorage.removeItem(DRAFT);
-      } catch (e) {}
+      } catch {}
       setSaveStatus(`Guardada ${hora} · lista la siguiente`);
       showToast(`Guardada: ${dataToSave.campos.nombres} — formulario listo para siguiente`);
     } else {
@@ -683,22 +876,50 @@ export default function HistoriasClinicasPage() {
   };
 
   const handleAbrirHistoria = (key: string) => {
+    setActiveView("historia");
+    setActiveStaffId(null);
     const d = storeData[key];
     if (!d) {
       showToast("Esa historia ya no existe");
       return;
     }
+    setMissingFields({});
+    setValidationBanner("");
     setCampos(d.campos || {});
-    setSignos(d.signos && d.signos.length ? d.signos : [{ fecha: "", hora: "", ta: "", pulso: "", resp: "", temp: "", spo2: "", peso: "", firma: "" }]);
-    setEvolucion(d.evolucion && d.evolucion.length ? d.evolucion : [{ fecha: "", hora: "", nota: "", responsable: "" }]);
-    setEnfermeria(d.enfermeria && d.enfermeria.length ? d.enfermeria : [{ fecha: "", turno: "", reporte: "", enfermera: "" }]);
+    setSignos(
+      d.signos && d.signos.length
+        ? d.signos
+        : [
+            {
+              fecha: "",
+              hora: "",
+              ta: "",
+              pulso: "",
+              resp: "",
+              temp: "",
+              spo2: "",
+              peso: "",
+              firma: "",
+            },
+          ]
+    );
+    setEvolucion(
+      d.evolucion && d.evolucion.length
+        ? d.evolucion
+        : [{ fecha: "", hora: "", nota: "", responsable: "" }]
+    );
+    setEnfermeria(
+      d.enfermeria && d.enfermeria.length
+        ? d.enfermeria
+        : [{ fecha: "", turno: "", reporte: "", enfermera: "" }]
+    );
     refreshAttachments(key);
     try {
       localStorage.setItem(DRAFT, JSON.stringify(d));
-    } catch (e) {}
+    } catch {}
     setSaveStatus("");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    showToast("Historia abierta");
+    showToast("Formulario de historia clinica abierto");
   };
 
   const handleBorrarHistoria = async (key: string) => {
@@ -722,14 +943,13 @@ export default function HistoriasClinicasPage() {
 
     try {
       localStorage.setItem(STORE, JSON.stringify(nextStore));
-    } catch (e) {}
+    } catch {}
 
-    // Eliminar adjuntos en IndexedDB
     try {
       const all = (await dbAll()) || [];
       const toDelete = all.filter((r) => r.historiaId === key);
       await Promise.all(toDelete.map((r) => dbDelete(r.pk)));
-    } catch (e) {}
+    } catch {}
 
     const pid = c._paciente;
     const quedan = Object.keys(nextStore).some(
@@ -741,13 +961,13 @@ export default function HistoriasClinicasPage() {
       setPacData(nextPac);
       try {
         localStorage.setItem(PACI, JSON.stringify(nextPac));
-      } catch (e) {}
+      } catch {}
     }
 
     if (key === campos._id) {
       try {
         localStorage.removeItem(DRAFT);
-      } catch (e) {}
+      } catch {}
       blankForm();
     }
 
@@ -756,9 +976,11 @@ export default function HistoriasClinicasPage() {
 
   const handleAdjuntarArchivos = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    if (!campos._id) {
-      showToast("Guarda la historia primero");
-      return;
+    if (!files.length) return;
+    let histId = campos._id;
+    if (!histId) {
+      histId = uid();
+      setCampos((prev) => ({ ...prev, _id: histId }));
     }
 
     for (const f of files) {
@@ -766,32 +988,43 @@ export default function HistoriasClinicasPage() {
         showToast(`"${f.name}" supera 15 MB`);
         continue;
       }
+      const fallbackRec = {
+        pk: Date.now() + Math.floor(Math.random() * 10000),
+        historiaId: histId,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        added: new Date().toISOString(),
+        blob: f,
+      };
       try {
         await dbAdd({
-          historiaId: campos._id,
+          historiaId: histId,
           name: f.name,
           size: f.size,
           type: f.type,
-          added: new Date().toISOString(),
+          added: fallbackRec.added,
           blob: f,
         });
-      } catch (err) {
-        showToast("No se pudo guardar el archivo adjunto");
+      } catch {
+        setAdjuntos((prev) => [...prev, fallbackRec]);
       }
     }
 
     if (fileInputRef.current) fileInputRef.current.value = "";
-    refreshAttachments(campos._id);
-    if (files.length) {
-      showToast(files.length === 1 ? "Archivo adjuntado" : `${files.length} archivos adjuntados`);
-    }
+    refreshAttachments(histId);
+    showToast(
+      files.length === 1
+        ? `Archivo adjuntado: ${files[0].name}`
+        : `${files.length} archivos adjuntados`
+    );
   };
 
   const handleAbrirAdjunto = async (pk: number) => {
     try {
       const all = (await dbAll()) || [];
-      const rec = all.find((x) => x.pk === pk);
-      if (!rec) return;
+      const rec = all.find((x) => x.pk === pk) || adjuntos.find((x) => x.pk === pk);
+      if (!rec || !rec.blob) return;
       const url = URL.createObjectURL(rec.blob);
       const a = document.createElement("a");
       a.href = url;
@@ -799,201 +1032,66 @@ export default function HistoriasClinicasPage() {
       a.rel = "noopener";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (e) {}
+    } catch {}
   };
 
   const handleBorrarAdjunto = async (pk: number) => {
     if (!window.confirm("¿Quitar este archivo de la historia?")) return;
+    setAdjuntos((prev) => prev.filter((x) => x.pk !== pk));
     try {
       await dbDelete(pk);
       refreshAttachments(campos._id);
-      showToast("Archivo eliminado");
-    } catch (e) {}
+    } catch {}
+    showToast("Archivo eliminado");
   };
 
-  // Exportar a Word (.doc)
-  const handleExportarWord = async () => {
-    const c = campos;
-    const E = (s: any) =>
-      String(s == null ? "" : s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\r?\n/g, "<br>");
-    const V = (k: string) => E(c[k] || "");
-    const box = (k: string) => (c[k] ? "☒" : "☐");
-
-    const tabla = (pares: any[], cols: number) => {
-      let out = "";
-      for (let i = 0; i < pares.length; i += cols === 4 ? 2 : 1) {
-        const a = pares[i], b = pares[i + 1];
-        out += "<tr><td class='lbl'>" + E(a[0]) + "</td><td>" + a[1] + "</td>";
-        if (cols === 4) {
-          out += b ? "<td class='lbl'>" + E(b[0]) + "</td><td>" + b[1] + "</td>" : "<td class='lbl'></td><td></td>";
-        }
-        out += "</tr>";
-      }
-      return "<table>" + out + "</table>";
-    };
-
-    const validSV = signos.filter((r) => Object.values(r).some((v) => String(v).trim() !== ""));
-    const filasSV = (validSV.length ? validSV : [{}]).map((r: any) =>
-      "<tr><td>" + E(fechaCorta(r.fecha)) + "</td><td>" + E(r.hora) + "</td><td>" + E(r.ta) +
-      "</td><td>" + E(r.pulso) + "</td><td>" + E(r.resp) + "</td><td>" + E(r.temp) +
-      "</td><td>" + E(r.spo2) + "</td><td>" + E(r.peso) + "</td><td>" + E(r.firma) + "</td></tr>"
-    ).join("");
-
-    const validEvo = evolucion.filter((r) => Object.values(r).some((v) => String(v).trim() !== ""));
-    const filasEvo = (validEvo.length ? validEvo : [{}]).map((r: any) =>
-      "<tr><td>" + E(fechaCorta(r.fecha)) + "</td><td>" + E(r.hora) + "</td><td>" + E(r.nota) +
-      "</td><td>" + E(r.responsable) + "</td></tr>"
-    ).join("");
-
-    const validEnf = enfermeria.filter((r) => Object.values(r).some((v) => String(v).trim() !== ""));
-    const filasEnf = (validEnf.length ? validEnf : [{}]).map((r: any) =>
-      "<tr><td>" + E(fechaCorta(r.fecha)) + "</td><td>" + E(r.turno) + "</td><td>" + E(r.reporte) +
-      "</td><td>" + E(r.enfermera) + "</td></tr>"
-    ).join("");
-
-    const nombresAdjuntos = adjuntos.map((r) => r.name);
-
-    const html = `
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8">
-<title>Historia Clínica ${E(c.expediente || "")}</title>
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>
-@page WordSection1 { size:21.0cm 29.7cm; margin:1.5cm; }
-div.WordSection1 { page:WordSection1; }
-body { font-family:Calibri,Arial,sans-serif; font-size:10.5pt; color:#12232e; }
-h1 { font-size:15pt; margin:0 0 1pt; }
-.sub { font-size:8.5pt; color:#5b6b75; margin:0; line-height:1.35; }
-h2 { font-size:10pt; color:#0b6b6b; border-bottom:1px solid #0b6b6b; padding-bottom:2pt; margin:13pt 0 5pt; letter-spacing:.4pt; }
-h3 { font-size:8.5pt; color:#4a5b66; margin:10pt 0 4pt; letter-spacing:.4pt; }
-table { border-collapse:collapse; width:100%; }
-td, th { border:1px solid #c3d0d6; padding:3pt 5pt; vertical-align:top; font-size:9.5pt; }
-th { background:#eef4f5; font-size:8pt; text-align:left; letter-spacing:.4pt; }
-td.lbl { width:24%; background:#f7fafa; color:#4a5b66; font-size:8.5pt; }
-table.meta, table.meta td { border:0; padding:0; }
-table.sign td { border:0; border-top:1px solid #444; padding-top:3pt; font-size:8.5pt; text-align:center; }
-.checks { font-size:9.5pt; margin:5pt 0 0; line-height:1.7; }
-.pie { margin-top:12pt; font-size:7.5pt; color:#6b7a84; border-top:1px solid #d6e0e4; padding-top:3pt; }
-</style></head>
-<body><div class="WordSection1">
-
-<table class="meta">
-<tr><td>
-  <h1>Hospital de Clínicas San Jorge, S.A.</h1>
-  <p class="sub">Historia Clínica · Tel. 762-1841</p>
-</td></tr>
-<tr><td style="text-align:right; padding-top:4pt; border-top:1px solid #c3d0d6">
-  <p class="sub">Historia N° <b>${E(c.expediente || "")}</b> &nbsp;&nbsp;·&nbsp;&nbsp; Fecha <b>${E(fechaCorta(c.fecha_ingreso))}</b></p>
-</td></tr>
-</table>
-
-<h2>I. Datos generales</h2>
-${tabla([
-  ["Nombre y apellido", V("nombres")],
-  ["Edad", V("edad")],
-  ["Fecha de nacimiento", E(fechaCorta(c.fecha_nac))],
-  ["Profesión", V("ocupacion")],
-  ["Empresa", V("empresa")],
-  ["Cargo propuesto", V("cargo")],
-], 4)}
-
-<h2>II. Antecedentes patológicos (médicos) – quirúrgicos – accidentes</h2>
-${tabla([["Antecedentes", V("ant_patologicos")]], 2)}
-<h3>HÁBITOS</h3>
-${tabla([
-  ["Cigarrillos", V("tabaco")],
-  ["N.° al día", V("tabaco_n")],
-  ["Edad en que comenzó", V("tabaco_edad")],
-  ["Alcohol", V("alcohol")],
-  ["Otras drogas", V("drogas")],
-  ["Cuál", V("drogas_cual")],
-  ["Sueño: horas diarias", V("sueno")],
-  ["Sueño", V("sueno_ritmo")],
-  ["Hobby", V("hobby")],
-  ["Actividad física – deportes", V("actividad")],
-  ["Dieta", V("dieta")],
-], 4)}
-
-<h2>III. Antecedentes familiares</h2>
-${tabla([
-  ["Padre", V("fam_padre")],
-  ["Madre", V("fam_madre")],
-  ["Hermanos / as", V("fam_hermanos")],
-  ["Consanguíneos (abuelos, tíos, primos)", V("fam_consanguineos")],
-], 4)}
-<p class="checks">${[
-  ["f_pulmonar", "Pulmonares"], ["f_cancer", "Cáncer"], ["f_dm", "Diabetes"],
-  ["f_cardio", "Cardiopatía"], ["f_hta", "Hipertensión"], ["f_malf", "Malformaciones congénitas"],
-  ["f_osteo", "E. osteomusculares"], ["f_epilepsia", "Epilepsia"], ["f_lues", "Lues"],
-  ["f_atopia", "Atopia"], ["f_farmaco", "Farmacodependencia"], ["f_mental", "Trastornos mentales"],
-  ["f_otros", "Otras"],
-].map((p) => box(p[0]) + "&nbsp;" + p[1]).join("&nbsp;&nbsp;&nbsp;&nbsp;")}</p>
-
-<h2>IV. Antecedentes ocupacionales</h2>
-${tabla([["Antecedentes", V("ocupacional")]], 2)}
-
-<h2>V. Signos vitales</h2>
-<table>
-<tr>
-  <th style="width:11%">Fecha</th><th style="width:8%">Hora</th><th style="width:10%">T/A (mmHg)</th>
-  <th style="width:9%">Pulso (x')</th><th style="width:9%">Resp. (x')</th><th style="width:9%">Temp. (°C)</th>
-  <th style="width:9%">SpO₂ (%)</th><th style="width:9%">Peso (kg)</th><th>Firma</th>
-</tr>
-${filasSV}
-</table>
-
-<h2>VI. Evolución / notas médicas</h2>
-<table>
-<tr><th style="width:13%">Fecha</th><th style="width:9%">Hora</th><th>Nota de evolución</th><th style="width:22%">Responsable</th></tr>
-${filasEvo}
-</table>
-
-<h2>VII. Reporte de enfermería</h2>
-<table>
-<tr><th style="width:13%">Fecha</th><th style="width:12%">Turno</th><th>Reporte</th><th style="width:22%">Enfermera/o</th></tr>
-${filasEnf}
-</table>
-
-<table class="sign" style="margin-top:28pt"><tr>
-  <td style="width:50%">${E(c.medico || "")}</td>
-  <td style="width:50%">${E(c.recibido_por || "")}</td>
-</tr><tr>
-  <td>Médico responsable · Firma y sello</td>
-  <td>Paciente / responsable · Firma</td>
-</tr></table>
-
-<p class="pie">
-  Historia Clínica · Hospital de Clínicas San Jorge, S.A.${
-    c.colegiacion ? " · Colegiación " + E(c.colegiacion) : ""
-  }${nombresAdjuntos.length ? " · Adjuntos: " + E(nombresAdjuntos.join(", ")) : ""} · Generado el ${new Date().toLocaleDateString(
-      "es-HN"
-    )} ${new Date().toLocaleTimeString("es-HN", { hour: "2-digit", minute: "2-digit" })}
-</p>
-
-</div></body></html>`;
-
-    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+  // Exportar automáticamente a Word (.docx) tras validar todo el formulario
+  const handleExportarWordDocx = () => {
+    if (!validateFullFormForExport("Word (.docx)")) return;
+    const blob = buildDocxFromData(campos, signos, evolucion, enfermeria);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "historia-" + nombreArchivo(c) + ".doc";
+    a.download = "historia-" + nombreArchivo(campos) + ".docx";
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showToast("Documento Word descargado");
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    showToast("✓ Documento Word (.docx) descargado automáticamente");
   };
+
+  // Exportar automáticamente a PDF (.pdf) tras validar todo el formulario
+  const handleExportarPdf = () => {
+    if (!validateFullFormForExport("PDF (.pdf)")) return;
+    const blob = buildPdfBlobFromData(campos, signos, evolucion, enfermeria);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "historia-" + nombreArchivo(campos) + ".pdf";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    showToast("✓ Documento PDF (.pdf) descargado automáticamente");
+  };
+
+  // Botón Salir: devuelve al portal principal conservando el estado
+  const handleSalirAlPortal = () => {
+    try {
+      if (adminSession) {
+        window.name = JSON.stringify(adminSession);
+      }
+    } catch {}
+    router.push("/");
+  };
+
+  const isDark = theme === "dark";
 
   if (authChecked && (!adminSession || adminSession.role !== "admin")) {
     const handleGateLogin = (e: React.FormEvent) => {
       e.preventDefault();
       setGateError("");
       const u = gateUser.trim().toLowerCase();
+      const em = gateEmail.trim().toLowerCase();
       const p = gatePass;
       const admins = [
         {
           usuario: "admin",
+          correo: "admin@clinicasanjorge.com",
           cedula: "V-14.238.901",
           password: "admin123",
           nombre: "Dr. Arquímedes Márquez",
@@ -1001,6 +1099,7 @@ ${filasEnf}
         },
         {
           usuario: "marielis",
+          correo: "marielis@clinicasanjorge.com",
           cedula: "V-17.892.400",
           password: "admin123",
           nombre: "Sra. Marielis Mendoza",
@@ -1008,7 +1107,10 @@ ${filasEnf}
         },
       ];
       const found = admins.find(
-        (a) => (a.usuario.toLowerCase() === u || a.cedula.toLowerCase() === u) && a.password === p
+        (a) =>
+          (a.usuario.toLowerCase() === u || a.cedula.toLowerCase() === u) &&
+          (!em || a.correo.toLowerCase() === em) &&
+          a.password === p
       );
       if (!found) {
         setGateError("Acceso denegado. Credenciales administrativas inválidas.");
@@ -1017,6 +1119,7 @@ ${filasEnf}
       const sess = {
         role: "admin",
         usuario: found.usuario,
+        correo: found.correo,
         nombre: found.nombre,
         cedula: found.cedula,
         cargo: found.cargo,
@@ -1074,6 +1177,20 @@ ${filasEnf}
               />
             </div>
             <div>
+              <label htmlFor="next-gate-email" className="block font-semibold text-slate-300 mb-1">
+                Correo Electrónico *
+              </label>
+              <input
+                id="next-gate-email"
+                type="email"
+                required
+                placeholder="Ej: admin@clinicasanjorge.com"
+                value={gateEmail}
+                onChange={(e) => setGateEmail(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+            <div>
               <label htmlFor="next-gate-pass" className="block font-semibold text-slate-300 mb-1">
                 Contraseña Administrativa *
               </label>
@@ -1096,17 +1213,18 @@ ${filasEnf}
                 type="button"
                 onClick={() => {
                   setGateUser("admin");
+                  setGateEmail("admin@clinicasanjorge.com");
                   setGatePass("admin123");
                   setGateError("");
                 }}
-                className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded font-semibold transition"
+                className="btn-interactive bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded font-semibold transition"
               >
                 Autocompletar
               </button>
             </div>
             <button
               type="submit"
-              className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl uppercase tracking-wider transition"
+              className="btn-interactive btn-shimmer w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl uppercase tracking-wider transition"
             >
               Verificar y Desbloquear Expedientes
             </button>
@@ -1117,8 +1235,7 @@ ${filasEnf}
               href="/"
               className="inline-flex items-center justify-center gap-1.5 text-slate-400 hover:text-white font-semibold text-xs transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Volver al Portal Institucional
+              ← Volver al Portal Institucional
             </Link>
           </div>
         </div>
@@ -1127,246 +1244,619 @@ ${filasEnf}
   }
 
   return (
-    <div className="min-h-screen bg-[#eef2f5] text-[#12232e]">
-      {/* ================= App Bar Superior ================= */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 bg-[#0f3d3d] text-[#eaf6f6] shadow-md no-print flex-wrap">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-xs text-teal-200 hover:text-white px-2 py-1 rounded bg-teal-900/60 border border-teal-700/50 transition mr-2"
-            title="Volver al Portal Institucional"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Portal
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-[#eaf6f6] text-[#0f3d3d] grid place-items-center font-bold text-xs">
-              CSJ
+    <div
+      className={`min-h-screen transition-colors duration-300 ${
+        isDark ? "theme-dark bg-[#070b14] text-slate-100" : "bg-[#f4f7fb] text-slate-800"
+      }`}
+    >
+      {/* ================= App Bar Superior Flotante Glassmórfica (Sin botón Portal) ================= */}
+      <div className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-1.5 no-print">
+        <header
+          className={`max-w-[1360px] mx-auto rounded-2xl border shadow-lg px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap backdrop-blur-xl transition-colors ${
+            isDark
+              ? "bg-slate-900/90 border-slate-800 text-slate-100"
+              : "bg-white/90 border-slate-200/90 text-slate-900"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`p-1 rounded-xl border ${
+                isDark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"
+              }`}
+            >
+              <img
+                src="/logo-hcsj.jpg"
+                alt="Logotipo HCSJ"
+                className="h-9 w-auto object-contain rounded-lg"
+              />
             </div>
             <div>
-              <span className="font-semibold text-xs sm:text-sm block">
-                Hospital de Clínicas San Jorge, S.A.
+              <span
+                className={`font-extrabold text-xs sm:text-sm tracking-tight block ${
+                  isDark ? "text-white" : "text-slate-900"
+                }`}
+              >
+                CLÍNICA SAN JORGE C.A. · SISTEMA DE EXPEDIENTES
               </span>
-              <small className="hidden sm:block text-[10px] text-teal-200/80">
+              <small
+                className={`hidden sm:block text-[11px] font-medium ${
+                  isDark ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
                 Historia Clínica Digital · Acceso Exclusivo Administradores
               </small>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {adminSession && (
-            <span className="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded font-semibold">
-              🛡️ Admin: {adminSession.nombre}
-            </span>
-          )}
-          {saveStatus && (
-            <span className="text-[11px] text-teal-200/75 italic mr-1">
-              {saveStatus}
-            </span>
-          )}
-
-          <button
-            onClick={() => window.print()}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2fa3a3] hover:bg-[#3ab8b8] text-[#04211f] transition flex items-center gap-1.5 shadow-xs"
-            title="Abre el diálogo de impresión: guardar como PDF (Ctrl+P)"
-          >
-            <Printer className="w-3.5 h-3.5" /> Imprimir / PDF
-          </button>
-
-          <button
-            onClick={handleExportarWord}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-[#eaf6f6] border border-white/25 transition flex items-center gap-1.5"
-            title="Descarga un documento .doc que abre en Word"
-          >
-            <FileDown className="w-3.5 h-3.5" /> Word
-          </button>
-
-          <button
-            onClick={guardarHistoria}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-teal-400/50 transition flex items-center gap-1.5"
-            title="Guardar historia en el expediente (Ctrl+S)"
-          >
-            <Save className="w-3.5 h-3.5" /> Guardar
-          </button>
-        </div>
-      </header>
-
-      {/* ================= Layout: Barra Lateral + Hoja ================= */}
-      <div className="max-w-[1300px] mx-auto px-2 sm:px-4 py-4 flex flex-col md:flex-row items-start gap-4 hcsj-layout">
-        {/* Barra Lateral de Pacientes */}
-        <aside
-          className="w-full md:w-[296px] shrink-0 bg-white border border-[#c9d6dd] rounded-xl overflow-hidden shadow-xs md:sticky md:top-16 max-h-[85vh] flex flex-col no-print"
-          aria-label="Pacientes e historias"
-        >
-          <div className="p-3 bg-[#f8fbfb] border-b border-[#c9d6dd]">
-            <div className="flex justify-between items-baseline text-[11px] font-bold uppercase tracking-wider text-[#4a5b66] mb-2">
-              <span>Pacientes</span>
-              <span className="text-[10px] font-medium lowercase text-teal-700">
-                {gruposPacientes.length} pac · {totalHistorias} hist
+          <div className="flex items-center gap-2 flex-wrap">
+            {adminSession && (
+              <span className="text-[11px] bg-amber-500/15 text-amber-500 border border-amber-500/40 px-3 py-1.5 rounded-xl font-bold">
+                🛡️ Admin: {adminSession.nombre}
               </span>
-            </div>
-            <button
-              onClick={() => blankForm()}
-              className="w-full py-1.5 px-3 bg-[#0b6b6b] hover:bg-[#095959] text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs"
-            >
-              <Plus className="w-3.5 h-3.5" /> Nueva historia
-            </button>
-            <div className="relative mt-2">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar paciente o exp…"
-                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-[#9db0ba] rounded-lg focus:outline-none focus:border-[#0b6b6b]"
-              />
-            </div>
-          </div>
+            )}
 
-          <div className="overflow-y-auto p-2 flex-1 space-y-1">
-            {pacientesFiltrados.length === 0 ? (
-              <div className="text-center py-8 px-4 text-xs text-[#4a5b66]">
-                {search ? (
-                  <p>Sin coincidencias para &quot;{search}&quot;.</p>
-                ) : (
-                  <p>
-                    No hay historias registradas aún. Inicie con <b>Nueva historia</b>.
-                  </p>
+            <button
+              type="button"
+              onClick={handleExportarPdf}
+              className="btn-interactive btn-shimmer px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-950 to-blue-700 hover:from-blue-900 hover:to-blue-600 text-white border border-blue-500/40 flex items-center gap-1.5 shadow-sm"
+              title="Valida todo el formulario y descarga automáticamente el expediente en .pdf"
+            >
+              <FileText className="w-3.5 h-3.5" /> PDF
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportarWordDocx}
+              className={`btn-interactive btn-shimmer px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 shadow-sm ${
+                isDark
+                  ? "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700"
+                  : "bg-slate-900 hover:bg-slate-800 text-white border-slate-700"
+              }`}
+              title="Valida todo el formulario y descarga automáticamente el expediente en .docx"
+            >
+              <FileDown className="w-3.5 h-3.5" /> Word
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSalirAlPortal}
+              className={`btn-interactive px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${
+                isDark
+                  ? "bg-red-950/60 hover:bg-red-900/70 text-red-300 border-red-800/60"
+                  : "bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+              }`}
+              title="Regresar al Portal Principal"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Salir
+            </button>
+          </div>
+        </header>
+
+        {validationBanner && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className={`max-w-[1360px] mx-auto mt-2 px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 text-xs font-bold shadow-lg ${
+              isDark
+                ? "bg-red-950/85 border-red-500 text-red-200"
+                : "bg-red-50 border-red-600 text-red-700"
+            }`}
+          >
+            <span>{validationBanner}</span>
+            <button
+              type="button"
+              onClick={() => setValidationBanner("")}
+              className="btn-interactive px-2.5 py-1 rounded-lg border border-current text-[11px] shrink-0"
+            >
+              Entendido
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ================= Layout: Columna Lateral (Pacientes + Personal Médico) + Hoja ================= */}
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 py-4 flex flex-col md:flex-row items-start gap-5 hcsj-layout">
+        {/* Columna Lateral con las 2 Cajas: Pacientes y Personal Médico */}
+        <div className="w-full md:w-[300px] shrink-0 md:sticky md:top-24 flex flex-col gap-4 no-print">
+          {/* Caja 1: Pacientes */}
+          <aside
+            className={`w-full rounded-2xl border overflow-hidden shadow-md max-h-[42vh] flex flex-col transition-colors ${
+              isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200"
+            }`}
+            aria-label="Pacientes e historias"
+          >
+            <div
+              className={`p-3.5 border-b ${
+                isDark ? "bg-[#131c31] border-slate-800" : "bg-slate-50/80 border-slate-200"
+              }`}
+            >
+              <div className="flex justify-between items-baseline text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                <span>Pacientes</span>
+                <span className={`text-[11px] font-bold lowercase ${isDark ? "text-blue-400" : "text-blue-700"}`}>
+                  {gruposPacientes.length} pac · {totalHistorias} hist
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  blankForm();
+                  showToast("Formulario de historia clinica abierto");
+                }}
+                className="btn-interactive btn-shimmer w-full py-2 px-3 bg-gradient-to-r from-blue-950 to-blue-700 hover:from-blue-900 hover:to-blue-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" /> Nueva historia
+              </button>
+              <div className="relative mt-2">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar paciente por nombre…"
+                  className={`w-full pl-8 pr-2.5 py-1.5 text-xs rounded-xl border focus:outline-none ${
+                    isDark
+                      ? "bg-[#162036] border-slate-700 text-white focus:border-blue-500"
+                      : "bg-white border-slate-300 text-slate-800 focus:border-blue-700"
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div className="overflow-y-auto p-2 flex-1 space-y-1.5">
+              {pacientesFiltrados.length === 0 ? (
+                <div className="text-center py-6 px-3 text-xs text-slate-400">
+                  {search ? (
+                    <p>Sin coincidencias para &quot;{search}&quot;.</p>
+                  ) : (
+                    <p>
+                      Todavía no hay historias guardadas.
+                      <br />
+                      Empieza con <b>＋ Nueva historia</b>.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                pacientesFiltrados.map((g) => {
+                  const isOpen = !!pacientesAbiertos[g.id] || (!!search && pacientesFiltrados.length <= 4);
+                  const ult = g.historias[0];
+                  const fechaUlt = ult
+                    ? fechaCorta((ult.data.campos || {}).fecha_ingreso) ||
+                      (ult.data._guardado || "").slice(0, 10)
+                    : "";
+                  const expUlt = ult ? String((ult.data.campos || {}).expediente || "").trim() : "";
+
+                  return (
+                    <div
+                      key={g.id}
+                      className={`border rounded-xl transition overflow-hidden ${
+                        isOpen
+                          ? isDark
+                            ? "border-slate-700 bg-[#131c31]"
+                            : "border-slate-200 bg-slate-50/70"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPacientesAbiertos((prev) => ({
+                            ...prev,
+                            [g.id]: !prev[g.id],
+                          }))
+                        }
+                        className={`w-full text-left p-2 rounded-xl flex items-start justify-between gap-2 ${
+                          isDark ? "hover:bg-slate-800/80" : "hover:bg-blue-50/60"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span
+                            className={`block font-bold text-xs truncate ${
+                              isDark ? "text-white" : "text-slate-900"
+                            }`}
+                          >
+                            {g.nombre}
+                          </span>
+                          <span className="block text-[10.5px] text-slate-400 mt-0.5">
+                            {g.historias.length} historia{g.historias.length === 1 ? "" : "s"}
+                            {fechaUlt ? ` · ${fechaUlt}` : ""}
+                            {expUlt ? ` · Exp. ${expUlt}` : ""}
+                          </span>
+                        </div>
+                        {isOpen ? (
+                          <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-2 pb-2 pt-0.5 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => blankForm(g)}
+                            className={`btn-interactive w-full text-left text-[11px] font-semibold border border-dashed rounded-lg px-2.5 py-1.5 transition flex items-center gap-1 mb-1.5 ${
+                              isDark
+                                ? "text-blue-400 border-slate-700 hover:bg-blue-950/40"
+                                : "text-blue-800 border-slate-300 hover:bg-blue-50"
+                            }`}
+                          >
+                            <Plus className="w-3 h-3" /> Nueva consulta para este paciente
+                          </button>
+
+                          {g.historias.map((h) => {
+                            const c = h.data.campos || {};
+                            const f =
+                              fechaCorta(c.fecha_ingreso) ||
+                              fechaCorta((h.data._guardado || "").slice(0, 10));
+                            const sub = [
+                              c.expediente ? `Exp. ${c.expediente}` : "Sin exp.",
+                              c.edad ? `${c.edad} años` : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ");
+                            const isActive = activeView === "historia" && h.key === campos._id;
+
+                            return (
+                              <div
+                                key={h.key}
+                                className={`flex items-center justify-between gap-1 p-1.5 rounded-lg border-t border-dotted ${
+                                  isDark ? "border-slate-800" : "border-slate-200"
+                                } ${
+                                  isActive
+                                    ? isDark
+                                      ? "bg-blue-950/60 text-blue-300"
+                                      : "bg-blue-50 text-blue-900"
+                                    : isDark
+                                    ? "hover:bg-slate-800/60"
+                                    : "hover:bg-slate-100/80"
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleAbrirHistoria(h.key)}
+                                  className="flex-1 text-left min-w-0"
+                                >
+                                  <b className="block text-[11.5px] truncate font-bold">
+                                    {f || "Sin fecha"}
+                                  </b>
+                                  <span className="block text-[10px] text-slate-400 truncate">
+                                    {sub}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleBorrarHistoria(h.key)}
+                                  className="text-slate-400 hover:text-red-500 p-1 rounded transition"
+                                  title="Eliminar esta historia"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+
+          {/* Caja 2: Personal Médico (Directorio Público de la Web) */}
+          <aside
+            className={`w-full rounded-2xl border overflow-hidden shadow-md max-h-[42vh] flex flex-col transition-colors ${
+              isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200"
+            }`}
+            aria-label="Personal Médico"
+          >
+            <div
+              className={`p-3.5 border-b ${
+                isDark ? "bg-[#131c31] border-slate-800" : "bg-slate-50/80 border-slate-200"
+              }`}
+            >
+              <div className="flex justify-between items-baseline text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                <span>Personal Médico</span>
+                <span className={`text-[11px] font-bold lowercase ${isDark ? "text-blue-400" : "text-blue-700"}`}>
+                  {staffList.length} prof
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenNewStaffForm}
+                className="btn-interactive btn-shimmer w-full py-2 px-3 bg-gradient-to-r from-blue-950 to-blue-700 hover:from-blue-900 hover:to-blue-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" /> Nuevo personal
+              </button>
+              <div className="relative mt-2">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="search"
+                  value={staffSearch}
+                  onChange={(e) => setStaffSearch(e.target.value)}
+                  placeholder="Buscar personal por nombre…"
+                  className={`w-full pl-8 pr-2.5 py-1.5 text-xs rounded-xl border focus:outline-none ${
+                    isDark
+                      ? "bg-[#162036] border-slate-700 text-white focus:border-blue-500"
+                      : "bg-white border-slate-300 text-slate-800 focus:border-blue-700"
+                  }`}
+                />
+              </div>
+            </div>
+
+            <div className="overflow-y-auto p-2 flex-1 space-y-1">
+              {staffFiltrados.length === 0 ? (
+                <div className="text-center py-6 px-3 text-xs text-slate-400">
+                  {staffSearch ? (
+                    <p>Sin coincidencias para &quot;{staffSearch}&quot;.</p>
+                  ) : (
+                    <p>
+                      No hay personal médico registrado.
+                      <br />
+                      Empieza con <b>＋ Nuevo personal</b>.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                staffFiltrados.map((p) => {
+                  const isAct = activeView === "personal" && activeStaffId === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      className={`flex items-center justify-between gap-1 p-2 rounded-xl border-b border-dotted ${
+                        isDark ? "border-slate-800" : "border-slate-200"
+                      } ${
+                        isAct
+                          ? isDark
+                            ? "bg-blue-950/60 text-blue-300"
+                            : "bg-blue-50 text-blue-900"
+                          : isDark
+                          ? "hover:bg-slate-800/60"
+                          : "hover:bg-slate-100/80"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditStaffForm(p)}
+                        className="flex-1 text-left min-w-0"
+                        title={`Editar ficha de ${p.nombre}`}
+                      >
+                        <b
+                          className={`block text-xs truncate font-bold ${
+                            isDark ? "text-white" : "text-slate-900"
+                          }`}
+                        >
+                          {p.nombre}
+                        </b>
+                        <span className="block text-[10px] text-slate-400 truncate">
+                          {p.especialidad} · {p.id}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStaff(p.id)}
+                        className="text-slate-400 hover:text-red-500 p-1 rounded transition"
+                        title={`Quitar a ${p.nombre} del directorio público`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+        </div>
+
+        {/* ================= Vista Condicional: Formulario de Personal Médico vs Hoja de Historia Clínica ================= */}
+        {activeView === "personal" ? (
+          <main className="flex-1 w-full bg-white rounded-2xl shadow-md p-6 sm:p-10 hcsj-sheet">
+            <div
+              className={`flex items-center gap-4 border-b border-dotted pb-3 ${
+                isDark ? "border-slate-800" : "border-slate-300"
+              }`}
+            >
+              <div className="w-14 h-14 border border-slate-200 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
+                <img src="/logo-hcsj.jpg" alt="HCSJ" className="w-full h-full object-contain rounded-lg" />
+              </div>
+              <div>
+                <h1
+                  className={`text-base sm:text-lg font-extrabold leading-tight ${
+                    isDark ? "text-white" : "text-slate-900"
+                  }`}
+                >
+                  Clínica San Jorge C.A.
+                </h1>
+                <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                  <b>Historia Clínica Digital</b> · RIF: J-40812903-1 · Temblador, Estado Monagas
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveStaffForm} noValidate className="space-y-6">
+              <section className="hcsj-sec">
+                <h2>
+                  <span className="hcsj-num">1</span> Datos Profesionales para el Portal Público
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                  <div className="hcsj-f req sm:col-span-2">
+                    <label>Nombre y Apellido (con título Dr. / Dra. / Lic.)</label>
+                    <input
+                      required
+                      value={staffForm.nombre}
+                      onChange={(e) => setStaffForm({ ...staffForm, nombre: e.target.value })}
+                      placeholder="Ej: Dr. Carlos Mendoza / Lic. Ana Gómez"
+                    />
+                  </div>
+
+                  <div className="hcsj-f req">
+                    <label>Cargo Institucional</label>
+                    <select
+                      required
+                      value={staffForm.cargo}
+                      onChange={(e) => setStaffForm({ ...staffForm, cargo: e.target.value })}
+                    >
+                      <option value="">Seleccione un cargo...</option>
+                      <option value="Médico Especialista">Médico Especialista</option>
+                      <option value="Médico Cirujano">Médico Cirujano</option>
+                      <option value="Médico - Gerente">Médico - Gerente</option>
+                      <option value="Enfermera Coordinadora Asistencial">Enfermera Coordinadora Asistencial</option>
+                      <option value="Enfermera de Procedimientos Clínicos">Enfermera de Procedimientos Clínicos</option>
+                      <option value="Enfermera Asistencial de Triaje">Enfermera Asistencial de Triaje</option>
+                    </select>
+                  </div>
+
+                  <div className="hcsj-f req">
+                    <label>Especialidad Clínica</label>
+                    <input
+                      required
+                      list="next-especialidades-list"
+                      value={staffForm.especialidad}
+                      onChange={(e) => setStaffForm({ ...staffForm, especialidad: e.target.value })}
+                      placeholder="Ej: Ginecoobstetra, Pediatra..."
+                    />
+                    <datalist id="next-especialidades-list">
+                      <option value="Médico cirujano (Medicina General)" />
+                      <option value="Ginecoobstetra" />
+                      <option value="Anestesióloga" />
+                      <option value="Pediatra" />
+                      <option value="Radióloga" />
+                      <option value="Traumatólogo" />
+                      <option value="Intensivista" />
+                      <option value="Especialista en cirugía general" />
+                      <option value="Instrumentación Quirúrgica y Cuidados Críticos" />
+                      <option value="Curas Quirúrgicas y Cuidados Ambulatorios" />
+                      <option value="Control de Signos Vitales y Triaje" />
+                    </datalist>
+                  </div>
+
+                  <div className="hcsj-f req">
+                    <label>Cédula de Identidad</label>
+                    <select
+                      aria-label="Tipo de Cédula (V- o E-)"
+                      value={staffForm.cedulaTipo}
+                      onChange={(e) => setStaffForm({ ...staffForm, cedulaTipo: e.target.value })}
+                      className="font-mono font-extrabold text-blue-600"
+                      style={{ flex: "0 0 58px", width: "58px" }}
+                    >
+                      <option value="V-">V-</option>
+                      <option value="E-">E-</option>
+                    </select>
+                    <input
+                      required
+                      value={staffForm.cedula}
+                      onChange={(e) => setStaffForm({ ...staffForm, cedula: e.target.value })}
+                      placeholder="Ej: 12.345.678"
+                      className="font-mono"
+                    />
+                  </div>
+
+                  <div className="hcsj-f req">
+                    <label>Teléfono de Contacto</label>
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={12}
+                      value={staffForm.telefono}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const isDeleting = raw.length < staffForm.telefono.length;
+                        const digits = raw.replace(/\D/g, "").slice(0, 11);
+                        let formatted = digits;
+                        if (digits.length === 4) {
+                          formatted = isDeleting ? digits : `${digits}-`;
+                        } else if (digits.length > 4) {
+                          formatted = `${digits.slice(0, 4)}-${digits.slice(4)}`;
+                        }
+                        setStaffForm({ ...staffForm, telefono: formatted });
+                      }}
+                      placeholder="Ej: 0424-1234567"
+                      className="font-mono"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section className="hcsj-sec">
+                <h2>
+                  <span className="hcsj-num">2</span> Reseña Asistencial / Descripción Pública
+                </h2>
+                <div className="hcsj-f stack req">
+                  <label>Funciones y áreas de atención que se mostrarán en su tarjeta del directorio</label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={staffForm.descripcion}
+                    onChange={(e) => setStaffForm({ ...staffForm, descripcion: e.target.value })}
+                    placeholder="Describa la atención, procedimientos y experiencia clínica del profesional..."
+                  />
+                </div>
+              </section>
+
+              <div
+                className={`pt-4 border-t flex flex-wrap items-center justify-start gap-3 ${
+                  isDark ? "border-slate-800" : "border-slate-200"
+                }`}
+              >
+                <button
+                  type="submit"
+                  className="btn-interactive btn-shimmer px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/50 flex items-center gap-1.5 shadow-sm"
+                >
+                  <Save className="w-4 h-4" /> Guardar en Directorio Público
+                </button>
+                {activeStaffId && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteStaff(activeStaffId)}
+                    className="btn-interactive px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Trash2 className="w-4 h-4" /> Quitar del Directorio Público
+                  </button>
                 )}
               </div>
-            ) : (
-              pacientesFiltrados.map((g) => {
-                const isOpen = !!pacientesAbiertos[g.id] || (!!search && pacientesFiltrados.length <= 4);
-                const ult = g.historias[0];
-                const fechaUlt = ult
-                  ? fechaCorta((ult.data.campos || {}).fecha_ingreso) ||
-                    (ult.data._guardado || "").slice(0, 10)
-                  : "";
-                const expUlt = ult
-                  ? String((ult.data.campos || {}).expediente || "").trim()
-                  : "";
-
-                return (
-                  <div
-                    key={g.id}
-                    className={`border rounded-lg transition overflow-hidden ${
-                      isOpen ? "border-[#c9d6dd] bg-[#fbfdfd]" : "border-transparent hover:bg-slate-50"
-                    }`}
-                  >
-                    <button
-                      onClick={() =>
-                        setPacientesAbiertos((prev) => ({
-                          ...prev,
-                          [g.id]: !prev[g.id],
-                        }))
-                      }
-                      className="w-full text-left p-2 rounded-lg hover:bg-[#e6f2f2]/60 flex items-start justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <span className="block font-semibold text-xs text-slate-900 truncate">
-                          {g.nombre}
-                        </span>
-                        <span className="block text-[10.5px] text-[#4a5b66] mt-0.5">
-                          {g.historias.length} historia{g.historias.length === 1 ? "" : "s"}
-                          {fechaUlt ? ` · ${fechaUlt}` : ""}
-                          {expUlt ? ` · Exp. ${expUlt}` : ""}
-                        </span>
-                      </div>
-                      {isOpen ? (
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      ) : (
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      )}
-                    </button>
-
-                    {isOpen && (
-                      <div className="px-2 pb-2 pt-0.5 space-y-1">
-                        <button
-                          onClick={() => blankForm(g)}
-                          className="w-full text-left text-[11px] text-[#0b6b6b] border border-dashed border-[#9db0ba] hover:bg-[#e6f2f2] rounded-md px-2 py-1 transition flex items-center gap-1 mb-1.5"
-                        >
-                          <Plus className="w-3 h-3" /> Nueva consulta para este paciente
-                        </button>
-
-                        {g.historias.map((h) => {
-                          const c = h.data.campos || {};
-                          const f =
-                            fechaCorta(c.fecha_ingreso) ||
-                            fechaCorta((h.data._guardado || "").slice(0, 10));
-                          const sub = [
-                            c.expediente ? `Exp. ${c.expediente}` : "Sin exp.",
-                            c.edad ? `${c.edad} años` : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ");
-                          const isActive = h.key === campos._id;
-
-                          return (
-                            <div
-                              key={h.key}
-                              className={`flex items-center justify-between gap-1 p-1.5 rounded-md border-t border-dotted border-[#c9d6dd] ${
-                                isActive ? "bg-[#e6f2f2] text-[#0b6b6b]" : "hover:bg-slate-100/80"
-                              }`}
-                            >
-                              <button
-                                onClick={() => handleAbrirHistoria(h.key)}
-                                className="flex-1 text-left min-w-0"
-                              >
-                                <b className="block text-[11.5px] truncate font-semibold">
-                                  {f || "Sin fecha"}
-                                </b>
-                                <span className="block text-[10px] text-[#4a5b66] truncate">
-                                  {sub}
-                                </span>
-                              </button>
-                              <button
-                                onClick={() => handleBorrarHistoria(h.key)}
-                                className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
-                                title="Eliminar esta historia"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </aside>
-
-        {/* ================= Hoja A4 Digital ================= */}
-        <main className="flex-1 w-full bg-white rounded-xl shadow-md p-6 sm:p-10 hcsj-sheet">
+            </form>
+          </main>
+        ) : (
+        <main className="flex-1 w-full bg-white rounded-2xl shadow-md p-6 sm:p-10 hcsj-sheet">
           {/* Cabecera institucional */}
-          <div className="flex items-center gap-4 border-b border-dotted border-[#c9d6dd] pb-3">
-            <div className="w-13 h-13 border-2 border-[#0b6b6b] rounded-lg grid place-items-center text-[#0b6b6b] font-bold text-sm tracking-wider">
-              HCSJ
+          <div
+            className={`flex items-center gap-4 border-b border-dotted pb-3 ${
+              isDark ? "border-slate-800" : "border-slate-300"
+            }`}
+          >
+            <div className="w-14 h-14 border border-slate-200 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
+              <img src="/logo-hcsj.jpg" alt="HCSJ" className="w-full h-full object-contain rounded-lg" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-slate-900 leading-tight">
-                Hospital de Clínicas San Jorge, S.A.
+              <h1
+                className={`text-base sm:text-lg font-extrabold leading-tight ${
+                  isDark ? "text-white" : "text-slate-900"
+                }`}
+              >
+                Clínica San Jorge C.A.
               </h1>
-              <p className="text-xs text-[#4a5b66]">
-                <b>Historia Clínica</b> · Tel. 762-1841
+              <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                <b>Historia Clínica Digital</b> · RIF: J-40812903-1 · Temblador, Estado Monagas
               </p>
             </div>
           </div>
 
           {/* Doc Meta (Expediente + Fecha) */}
-          <div className="flex flex-wrap items-center justify-end gap-6 py-2 border-b-2 border-[#0b6b6b] mb-4">
-            <div className="hcsj-f">
+          <div className="flex flex-wrap items-start justify-end gap-6 py-2.5 border-b-2 border-blue-700 mb-4">
+            <div className={`hcsj-f ${missingFields.expediente ? "invalid" : ""}`}>
               <label>Historia N°</label>
               <input
                 value={campos.expediente || ""}
                 onChange={(e) => handleCampoChange("expediente", e.target.value)}
                 placeholder="N° Expediente"
-                className="w-28 text-sm font-semibold text-slate-900"
+                className="w-28 text-sm font-bold"
               />
+              {missingFields.expediente && (
+                <span className="hcsj-field-error">{missingFields.expediente}</span>
+              )}
             </div>
-            <div className="hcsj-f">
+            <div className={`hcsj-f ${missingFields.fecha_ingreso ? "invalid" : ""}`}>
               <label>Fecha</label>
               <input
                 type="date"
@@ -1374,6 +1864,9 @@ ${filasEnf}
                 onChange={(e) => handleCampoChange("fecha_ingreso", e.target.value)}
                 className="w-32 text-xs font-medium"
               />
+              {missingFields.fecha_ingreso && (
+                <span className="hcsj-field-error">{missingFields.fecha_ingreso}</span>
+              )}
             </div>
           </div>
 
@@ -1382,12 +1875,8 @@ ${filasEnf}
             <h2>
               <span className="hcsj-num">I</span> Datos generales
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-              <div
-                className={`hcsj-f req sm:col-span-2 ${
-                  nombreInvalido ? "invalid" : ""
-                }`}
-              >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              <div className={`hcsj-f req sm:col-span-2 ${missingFields.nombres ? "invalid" : ""}`}>
                 <label>Nombre y apellido</label>
                 <input
                   value={campos.nombres || ""}
@@ -1395,8 +1884,11 @@ ${filasEnf}
                   placeholder="Apellidos y nombres completos"
                   className="font-medium"
                 />
+                {missingFields.nombres && (
+                  <span className="hcsj-field-error">{missingFields.nombres}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.edad ? "invalid" : ""}`}>
                 <label>Edad</label>
                 <input
                   type="text"
@@ -1405,38 +1897,53 @@ ${filasEnf}
                   onChange={(e) => handleCampoChange("edad", e.target.value)}
                   placeholder="Años"
                 />
+                {missingFields.edad && (
+                  <span className="hcsj-field-error">{missingFields.edad}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.fecha_nac ? "invalid" : ""}`}>
                 <label>Fecha de nacimiento</label>
                 <input
                   type="date"
                   value={campos.fecha_nac || ""}
                   onChange={(e) => handleCampoChange("fecha_nac", e.target.value)}
                 />
+                {missingFields.fecha_nac && (
+                  <span className="hcsj-field-error">{missingFields.fecha_nac}</span>
+                )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2 mt-2">
-              <div className="hcsj-f">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2.5 mt-2.5">
+              <div className={`hcsj-f ${missingFields.ocupacion ? "invalid" : ""}`}>
                 <label>Profesión</label>
                 <input
                   value={campos.ocupacion || ""}
                   onChange={(e) => handleCampoChange("ocupacion", e.target.value)}
                 />
+                {missingFields.ocupacion && (
+                  <span className="hcsj-field-error">{missingFields.ocupacion}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.empresa ? "invalid" : ""}`}>
                 <label>Empresa</label>
                 <input
                   value={campos.empresa || ""}
                   onChange={(e) => handleCampoChange("empresa", e.target.value)}
                 />
+                {missingFields.empresa && (
+                  <span className="hcsj-field-error">{missingFields.empresa}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.cargo ? "invalid" : ""}`}>
                 <label>Cargo propuesto</label>
                 <input
                   value={campos.cargo || ""}
                   onChange={(e) => handleCampoChange("cargo", e.target.value)}
                 />
+                {missingFields.cargo && (
+                  <span className="hcsj-field-error">{missingFields.cargo}</span>
+                )}
               </div>
             </div>
           </section>
@@ -1446,20 +1953,23 @@ ${filasEnf}
             <h2>
               <span className="hcsj-num">II</span> Antecedentes patológicos (médicos) – quirúrgicos – accidentes
             </h2>
-            <div className="hcsj-f stack">
+            <div className={`hcsj-f stack ${missingFields.ant_patologicos ? "invalid" : ""}`}>
               <textarea
                 value={campos.ant_patologicos || ""}
                 onChange={(e) => handleCampoChange("ant_patologicos", e.target.value)}
                 placeholder="Renglón de antecedentes patológicos personales, cirugías previas, traumatismos o alergias..."
                 rows={2}
               />
+              {missingFields.ant_patologicos && (
+                <span className="hcsj-field-error">{missingFields.ant_patologicos}</span>
+              )}
             </div>
 
-            <p className="text-[10px] uppercase font-bold tracking-wider text-[#4a5b66] mt-3 mb-1">
+            <p className="text-[10px] uppercase font-extrabold tracking-wider text-slate-400 mt-3 mb-1.5">
               Hábitos
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-xs">
-              <div className="hcsj-f">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2.5 text-xs">
+              <div className={`hcsj-f ${missingFields.tabaco ? "invalid" : ""}`}>
                 <label>Cigarrillos</label>
                 <select
                   value={campos.tabaco || ""}
@@ -1469,24 +1979,33 @@ ${filasEnf}
                   <option value="No">No</option>
                   <option value="Sí">Sí</option>
                 </select>
+                {missingFields.tabaco && (
+                  <span className="hcsj-field-error">{missingFields.tabaco}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.tabaco_n ? "invalid" : ""}`}>
                 <label>N.° al día</label>
                 <input
                   value={campos.tabaco_n || ""}
                   onChange={(e) => handleCampoChange("tabaco_n", e.target.value)}
                   inputMode="numeric"
                 />
+                {missingFields.tabaco_n && (
+                  <span className="hcsj-field-error">{missingFields.tabaco_n}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.tabaco_edad ? "invalid" : ""}`}>
                 <label>Edad inicio</label>
                 <input
                   value={campos.tabaco_edad || ""}
                   onChange={(e) => handleCampoChange("tabaco_edad", e.target.value)}
                   inputMode="numeric"
                 />
+                {missingFields.tabaco_edad && (
+                  <span className="hcsj-field-error">{missingFields.tabaco_edad}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.alcohol ? "invalid" : ""}`}>
                 <label>Alcohol</label>
                 <select
                   value={campos.alcohol || ""}
@@ -1498,9 +2017,12 @@ ${filasEnf}
                   <option value="Socialmente">Socialmente</option>
                   <option value="A diario">A diario</option>
                 </select>
+                {missingFields.alcohol && (
+                  <span className="hcsj-field-error">{missingFields.alcohol}</span>
+                )}
               </div>
 
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.drogas ? "invalid" : ""}`}>
                 <label>Otras drogas</label>
                 <select
                   value={campos.drogas || ""}
@@ -1510,23 +2032,32 @@ ${filasEnf}
                   <option value="No">No</option>
                   <option value="Sí">Sí</option>
                 </select>
+                {missingFields.drogas && (
+                  <span className="hcsj-field-error">{missingFields.drogas}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.drogas_cual ? "invalid" : ""}`}>
                 <label>Cuál</label>
                 <input
                   value={campos.drogas_cual || ""}
                   onChange={(e) => handleCampoChange("drogas_cual", e.target.value)}
                 />
+                {missingFields.drogas_cual && (
+                  <span className="hcsj-field-error">{missingFields.drogas_cual}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.sueno ? "invalid" : ""}`}>
                 <label>Sueño (hrs)</label>
                 <input
                   value={campos.sueno || ""}
                   onChange={(e) => handleCampoChange("sueno", e.target.value)}
                   inputMode="decimal"
                 />
+                {missingFields.sueno && (
+                  <span className="hcsj-field-error">{missingFields.sueno}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.sueno_ritmo ? "invalid" : ""}`}>
                 <label>Ritmo sueño</label>
                 <select
                   value={campos.sueno_ritmo || ""}
@@ -1536,28 +2067,40 @@ ${filasEnf}
                   <option value="Normal">Normal</option>
                   <option value="Irregular">Irregular</option>
                 </select>
+                {missingFields.sueno_ritmo && (
+                  <span className="hcsj-field-error">{missingFields.sueno_ritmo}</span>
+                )}
               </div>
 
-              <div className="hcsj-f col-span-2">
+              <div className={`hcsj-f col-span-2 ${missingFields.hobby ? "invalid" : ""}`}>
                 <label>Hobby</label>
                 <input
                   value={campos.hobby || ""}
                   onChange={(e) => handleCampoChange("hobby", e.target.value)}
                 />
+                {missingFields.hobby && (
+                  <span className="hcsj-field-error">{missingFields.hobby}</span>
+                )}
               </div>
-              <div className="hcsj-f col-span-2">
+              <div className={`hcsj-f col-span-2 ${missingFields.actividad ? "invalid" : ""}`}>
                 <label>Actividad física / deportes</label>
                 <input
                   value={campos.actividad || ""}
                   onChange={(e) => handleCampoChange("actividad", e.target.value)}
                 />
+                {missingFields.actividad && (
+                  <span className="hcsj-field-error">{missingFields.actividad}</span>
+                )}
               </div>
-              <div className="hcsj-f col-span-2 sm:col-span-4">
+              <div className={`hcsj-f col-span-2 sm:col-span-4 ${missingFields.dieta ? "invalid" : ""}`}>
                 <label>Dieta</label>
                 <input
                   value={campos.dieta || ""}
                   onChange={(e) => handleCampoChange("dieta", e.target.value)}
                 />
+                {missingFields.dieta && (
+                  <span className="hcsj-field-error">{missingFields.dieta}</span>
+                )}
               </div>
             </div>
           </section>
@@ -1567,38 +2110,54 @@ ${filasEnf}
             <h2>
               <span className="hcsj-num">III</span> Antecedentes familiares
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-              <div className="hcsj-f">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              <div className={`hcsj-f ${missingFields.fam_padre ? "invalid" : ""}`}>
                 <label>Padre</label>
                 <input
                   value={campos.fam_padre || ""}
                   onChange={(e) => handleCampoChange("fam_padre", e.target.value)}
                 />
+                {missingFields.fam_padre && (
+                  <span className="hcsj-field-error">{missingFields.fam_padre}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.fam_madre ? "invalid" : ""}`}>
                 <label>Madre</label>
                 <input
                   value={campos.fam_madre || ""}
                   onChange={(e) => handleCampoChange("fam_madre", e.target.value)}
                 />
+                {missingFields.fam_madre && (
+                  <span className="hcsj-field-error">{missingFields.fam_madre}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.fam_hermanos ? "invalid" : ""}`}>
                 <label>Hermanos / as</label>
                 <input
                   value={campos.fam_hermanos || ""}
                   onChange={(e) => handleCampoChange("fam_hermanos", e.target.value)}
                 />
+                {missingFields.fam_hermanos && (
+                  <span className="hcsj-field-error">{missingFields.fam_hermanos}</span>
+                )}
               </div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.fam_consanguineos ? "invalid" : ""}`}>
                 <label>Consanguíneos (abuelos, tíos, primos)</label>
                 <input
                   value={campos.fam_consanguineos || ""}
                   onChange={(e) => handleCampoChange("fam_consanguineos", e.target.value)}
                 />
+                {missingFields.fam_consanguineos && (
+                  <span className="hcsj-field-error">{missingFields.fam_consanguineos}</span>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 pt-2 border-t border-dotted border-[#c9d6dd] text-xs">
+            <div
+              className={`flex flex-wrap gap-x-4 gap-y-2 mt-3 pt-2 border-t border-dotted text-xs ${
+                isDark ? "border-slate-800" : "border-slate-300"
+              }`}
+            >
               {[
                 { k: "f_pulmonar", label: "Pulmonares" },
                 { k: "f_cancer", label: "Cáncer" },
@@ -1619,7 +2178,7 @@ ${filasEnf}
                     type="checkbox"
                     checked={!!campos[item.k]}
                     onChange={(e) => handleCampoChange(item.k, e.target.checked)}
-                    className="accent-[#0b6b6b] rounded"
+                    className="accent-blue-600 rounded"
                   />
                   <span>{item.label}</span>
                 </label>
@@ -1632,13 +2191,16 @@ ${filasEnf}
             <h2>
               <span className="hcsj-num">IV</span> Antecedentes ocupacionales
             </h2>
-            <div className="hcsj-f stack">
+            <div className={`hcsj-f stack ${missingFields.ocupacional ? "invalid" : ""}`}>
               <textarea
                 value={campos.ocupacional || ""}
                 onChange={(e) => handleCampoChange("ocupacional", e.target.value)}
                 placeholder="Empresas, ocupación, riesgos, puesto de trabajo actual, protección personal y colectiva, ocupación extra empresa, servicio militar."
                 rows={2}
               />
+              {missingFields.ocupacional && (
+                <span className="hcsj-field-error">{missingFields.ocupacional}</span>
+              )}
             </div>
           </section>
 
@@ -1666,68 +2228,34 @@ ${filasEnf}
                 <tbody>
                   {signos.map((row, idx) => (
                     <tr key={idx}>
-                      <td>
-                        <input
-                          type="date"
-                          value={row.fecha || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "fecha", e.target.value)}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="time"
-                          value={row.hora || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "hora", e.target.value)}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.ta || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "ta", e.target.value)}
-                          placeholder="120/80"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.pulso || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "pulso", e.target.value)}
-                          placeholder="75"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.resp || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "resp", e.target.value)}
-                          placeholder="18"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.temp || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "temp", e.target.value)}
-                          placeholder="36.5"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.spo2 || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "spo2", e.target.value)}
-                          placeholder="98"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.peso || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "peso", e.target.value)}
-                          placeholder="70"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          value={row.firma || ""}
-                          onChange={(e) => handleRowChange("sv", idx, "firma", e.target.value)}
-                        />
-                      </td>
+                      {(
+                        [
+                          { col: "fecha", type: "date", ph: "" },
+                          { col: "hora", type: "time", ph: "" },
+                          { col: "ta", type: "text", ph: "120/80" },
+                          { col: "pulso", type: "text", ph: "75" },
+                          { col: "resp", type: "text", ph: "18" },
+                          { col: "temp", type: "text", ph: "36.5" },
+                          { col: "spo2", type: "text", ph: "98" },
+                          { col: "peso", type: "text", ph: "70" },
+                          { col: "firma", type: "text", ph: "" },
+                        ] as const
+                      ).map((c) => {
+                        const errKey = `sv_${idx}_${c.col}`;
+                        return (
+                          <td key={c.col} className={missingFields[errKey] ? "cell-invalid" : ""}>
+                            <input
+                              type={c.type}
+                              value={row[c.col] || ""}
+                              placeholder={c.ph}
+                              onChange={(e) => handleRowChange("sv", idx, c.col, e.target.value)}
+                            />
+                            {missingFields[errKey] && (
+                              <span className="hcsj-cell-error">{missingFields[errKey]}</span>
+                            )}
+                          </td>
+                        );
+                      })}
                       <td className="no-print text-center">
                         <button
                           type="button"
@@ -1744,7 +2272,6 @@ ${filasEnf}
               </table>
             </div>
 
-            {/* Chips de Alertas Fisiológicas */}
             {alertasClinicas.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {alertasClinicas.map((a, i) => (
@@ -1752,10 +2279,10 @@ ${filasEnf}
                     key={i}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                       a.type === "crit"
-                        ? "bg-[#fdecea] text-[#a4231f] border-[#f3c4c0]"
+                        ? "bg-red-50 text-red-700 border-red-200"
                         : a.type === "warn"
-                        ? "bg-[#fff6e5] text-[#8a5300] border-[#edd9b0]"
-                        : "bg-[#e8f5ec] text-[#1c6b3f] border-[#bfe0ca]"
+                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
                     }`}
                   >
                     {a.type === "crit" ? (
@@ -1773,7 +2300,7 @@ ${filasEnf}
               <button
                 type="button"
                 onClick={() => addRow("sv")}
-                className="text-xs font-semibold text-[#0b6b6b] hover:bg-[#e6f2f2] px-2.5 py-1 rounded border border-dashed border-[#9db0ba] transition"
+                className="btn-interactive text-xs font-bold text-blue-700 hover:bg-blue-50/70 px-3 py-1.5 rounded-xl border border-dashed border-slate-400 transition"
               >
                 + Agregar toma de signos vitales
               </button>
@@ -1799,34 +2326,48 @@ ${filasEnf}
                 <tbody>
                   {evolucion.map((row, idx) => (
                     <tr key={idx}>
-                      <td>
+                      <td className={missingFields[`evo_${idx}_fecha`] ? "cell-invalid" : ""}>
                         <input
                           type="date"
                           value={row.fecha || ""}
                           onChange={(e) => handleRowChange("evo", idx, "fecha", e.target.value)}
                         />
+                        {missingFields[`evo_${idx}_fecha`] && (
+                          <span className="hcsj-cell-error">{missingFields[`evo_${idx}_fecha`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`evo_${idx}_hora`] ? "cell-invalid" : ""}>
                         <input
                           type="time"
                           value={row.hora || ""}
                           onChange={(e) => handleRowChange("evo", idx, "hora", e.target.value)}
                         />
+                        {missingFields[`evo_${idx}_hora`] && (
+                          <span className="hcsj-cell-error">{missingFields[`evo_${idx}_hora`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`evo_${idx}_nota`] ? "cell-invalid" : ""}>
                         <textarea
                           rows={2}
                           value={row.nota || ""}
                           onChange={(e) => handleRowChange("evo", idx, "nota", e.target.value)}
                           placeholder="Nota médica de evolución clínica..."
                         />
+                        {missingFields[`evo_${idx}_nota`] && (
+                          <span className="hcsj-cell-error">{missingFields[`evo_${idx}_nota`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`evo_${idx}_responsable`] ? "cell-invalid" : ""}>
                         <input
                           value={row.responsable || ""}
                           onChange={(e) => handleRowChange("evo", idx, "responsable", e.target.value)}
                           placeholder="Dr. / Dra."
                         />
+                        {missingFields[`evo_${idx}_responsable`] && (
+                          <span className="hcsj-cell-error">
+                            {missingFields[`evo_${idx}_responsable`]}
+                          </span>
+                        )}
                       </td>
                       <td className="no-print text-center">
                         <button
@@ -1847,7 +2388,7 @@ ${filasEnf}
               <button
                 type="button"
                 onClick={() => addRow("evo")}
-                className="text-xs font-semibold text-[#0b6b6b] hover:bg-[#e6f2f2] px-2.5 py-1 rounded border border-dashed border-[#9db0ba] transition"
+                className="btn-interactive text-xs font-bold text-blue-700 hover:bg-blue-50/70 px-3 py-1.5 rounded-xl border border-dashed border-slate-400 transition"
               >
                 + Agregar nota de evolución
               </button>
@@ -1873,34 +2414,48 @@ ${filasEnf}
                 <tbody>
                   {enfermeria.map((row, idx) => (
                     <tr key={idx}>
-                      <td>
+                      <td className={missingFields[`enf_${idx}_fecha`] ? "cell-invalid" : ""}>
                         <input
                           type="date"
                           value={row.fecha || ""}
                           onChange={(e) => handleRowChange("enf", idx, "fecha", e.target.value)}
                         />
+                        {missingFields[`enf_${idx}_fecha`] && (
+                          <span className="hcsj-cell-error">{missingFields[`enf_${idx}_fecha`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`enf_${idx}_turno`] ? "cell-invalid" : ""}>
                         <input
                           value={row.turno || ""}
                           onChange={(e) => handleRowChange("enf", idx, "turno", e.target.value)}
                           placeholder="Mat./Vesp./Noche"
                         />
+                        {missingFields[`enf_${idx}_turno`] && (
+                          <span className="hcsj-cell-error">{missingFields[`enf_${idx}_turno`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`enf_${idx}_reporte`] ? "cell-invalid" : ""}>
                         <textarea
                           rows={2}
                           value={row.reporte || ""}
                           onChange={(e) => handleRowChange("enf", idx, "reporte", e.target.value)}
                           placeholder="Reporte de cuidados y administración de tratamientos..."
                         />
+                        {missingFields[`enf_${idx}_reporte`] && (
+                          <span className="hcsj-cell-error">{missingFields[`enf_${idx}_reporte`]}</span>
+                        )}
                       </td>
-                      <td>
+                      <td className={missingFields[`enf_${idx}_enfermera`] ? "cell-invalid" : ""}>
                         <input
                           value={row.enfermera || ""}
                           onChange={(e) => handleRowChange("enf", idx, "enfermera", e.target.value)}
                           placeholder="Lic. / TSU"
                         />
+                        {missingFields[`enf_${idx}_enfermera`] && (
+                          <span className="hcsj-cell-error">
+                            {missingFields[`enf_${idx}_enfermera`]}
+                          </span>
+                        )}
                       </td>
                       <td className="no-print text-center">
                         <button
@@ -1921,7 +2476,7 @@ ${filasEnf}
               <button
                 type="button"
                 onClick={() => addRow("enf")}
-                className="text-xs font-semibold text-[#0b6b6b] hover:bg-[#e6f2f2] px-2.5 py-1 rounded border border-dashed border-[#9db0ba] transition"
+                className="btn-interactive text-xs font-bold text-blue-700 hover:bg-blue-50/70 px-3 py-1.5 rounded-xl border border-dashed border-slate-400 transition"
               >
                 + Agregar reporte de enfermería
               </button>
@@ -1932,25 +2487,25 @@ ${filasEnf}
           <section className="hcsj-sec mb-5 no-print">
             <h2>
               <span className="hcsj-num">VIII</span> Documentos adjuntos{" "}
-              <span className="text-[9px] lowercase font-normal text-[#4a5b66]">
+              <span className="text-[9.5px] lowercase font-normal text-slate-400">
                 — se guardan en este equipo, no se imprimen
               </span>
             </h2>
-            <p className="text-xs text-[#4a5b66] mb-2">
+            <p className="text-xs text-slate-400 mb-2">
               Escaneo o foto de la hoja firmada, resultados de laboratorio, RX, consentimientos.
               PDF, JPG o PNG · máximo 15 MB por archivo.
             </p>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="text-xs font-semibold text-[#0b6b6b] hover:bg-[#e6f2f2] px-3 py-1.5 rounded border border-dashed border-[#9db0ba] transition inline-flex items-center gap-1.5"
+              className="btn-interactive text-xs font-bold text-blue-700 hover:bg-blue-50/70 px-3.5 py-1.5 rounded-xl border border-dashed border-slate-400 transition inline-flex items-center gap-1.5"
             >
               <Paperclip className="w-3.5 h-3.5" /> + Adjuntar archivo
             </button>
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/pdf,image/*"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,image/*"
               multiple
               onChange={handleAdjuntarArchivos}
               className="hidden"
@@ -1958,20 +2513,24 @@ ${filasEnf}
 
             <div className="grid gap-2 mt-3">
               {adjuntos.length === 0 ? (
-                <p className="text-xs text-[#4a5b66] italic">Sin archivos adjuntos.</p>
+                <p className="text-xs text-slate-400 italic">Sin archivos adjuntos.</p>
               ) : (
                 adjuntos.map((r) => (
                   <div
                     key={r.pk}
-                    className="flex items-center justify-between p-2.5 rounded-lg border border-[#c9d6dd] bg-[#fbfcfc] text-xs"
+                    className={`flex items-center justify-between p-2.5 rounded-xl border text-xs ${
+                      isDark
+                        ? "border-slate-800 bg-[#131c31]"
+                        : "border-slate-200 bg-slate-50"
+                    }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded bg-[#e6f2f2] text-[#0b6b6b] grid place-items-center font-bold text-[10px] shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-blue-600/15 text-blue-500 grid place-items-center font-extrabold text-[10px] shrink-0">
                         {extOf(r.name)}
                       </div>
                       <div className="min-w-0">
-                        <b className="block text-xs text-slate-900 truncate">{r.name}</b>
-                        <span className="text-[10px] text-[#4a5b66]">
+                        <b className="block text-xs truncate">{r.name}</b>
+                        <span className="text-[10px] text-slate-400">
                           {fmtSize(r.size)} · {(r.added || "").slice(0, 10)}
                         </span>
                       </div>
@@ -1980,14 +2539,14 @@ ${filasEnf}
                       <button
                         type="button"
                         onClick={() => handleAbrirAdjunto(r.pk)}
-                        className="px-2.5 py-1 bg-white border border-[#c9d6dd] hover:border-[#0b6b6b] text-[#0b6b6b] rounded text-xs font-medium transition"
+                        className="btn-interactive px-2.5 py-1 border border-slate-300 hover:border-blue-500 text-blue-600 rounded-lg text-xs font-semibold transition"
                       >
                         Abrir
                       </button>
                       <button
                         type="button"
                         onClick={() => handleBorrarAdjunto(r.pk)}
-                        className="px-2.5 py-1 bg-white border border-[#c9d6dd] hover:border-red-600 text-red-600 rounded text-xs font-medium transition"
+                        className="btn-interactive px-2.5 py-1 border border-slate-300 hover:border-red-600 text-red-600 rounded-lg text-xs font-semibold transition"
                       >
                         Quitar
                       </button>
@@ -1999,63 +2558,89 @@ ${filasEnf}
           </section>
 
           {/* ================= FIRMAS ================= */}
-          <div className="mt-8 pt-4 border-t border-[#c9d6dd] grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs">
+          <div
+            className={`mt-8 pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs ${
+              isDark ? "border-slate-800" : "border-slate-300"
+            }`}
+          >
             <div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.medico ? "invalid" : ""}`}>
                 <label>Médico responsable</label>
                 <input
                   value={campos.medico || ""}
                   onChange={(e) => handleCampoChange("medico", e.target.value)}
                 />
+                {missingFields.medico && (
+                  <span className="hcsj-field-error">{missingFields.medico}</span>
+                )}
               </div>
-              <div className="hcsj-f mt-2">
+              <div className={`hcsj-f mt-2 ${missingFields.colegiacion ? "invalid" : ""}`}>
                 <label>Colegiación</label>
                 <input
                   value={campos.colegiacion || ""}
                   onChange={(e) => handleCampoChange("colegiacion", e.target.value)}
                 />
+                {missingFields.colegiacion && (
+                  <span className="hcsj-field-error">{missingFields.colegiacion}</span>
+                )}
               </div>
-              <div className="border-t border-[#4a5b66] mt-8 pt-1 text-center text-[10.5px] text-[#4a5b66]">
+              <div className="border-t border-slate-500 mt-8 pt-1 text-center text-[10.5px] text-slate-400 font-semibold">
                 Firma y sello médico
               </div>
             </div>
 
             <div>
-              <div className="hcsj-f">
+              <div className={`hcsj-f ${missingFields.recibido_por ? "invalid" : ""}`}>
                 <label>Recibido por</label>
                 <input
                   value={campos.recibido_por || ""}
                   onChange={(e) => handleCampoChange("recibido_por", e.target.value)}
                 />
+                {missingFields.recibido_por && (
+                  <span className="hcsj-field-error">{missingFields.recibido_por}</span>
+                )}
               </div>
-              <div className="hcsj-f mt-2">
+              <div className={`hcsj-f mt-2 ${missingFields.recibido_parentesco ? "invalid" : ""}`}>
                 <label>Parentesco</label>
                 <input
                   value={campos.recibido_parentesco || ""}
                   onChange={(e) => handleCampoChange("recibido_parentesco", e.target.value)}
                 />
+                {missingFields.recibido_parentesco && (
+                  <span className="hcsj-field-error">{missingFields.recibido_parentesco}</span>
+                )}
               </div>
-              <div className="border-t border-[#4a5b66] mt-8 pt-1 text-center text-[10.5px] text-[#4a5b66]">
+              <div className="border-t border-slate-500 mt-8 pt-1 text-center text-[10.5px] text-slate-400 font-semibold">
                 Firma del paciente / responsable
               </div>
             </div>
           </div>
 
-          {/* Pie de página para impresión */}
-          <div className="mt-6 pt-2 border-t border-dotted border-[#c9d6dd] text-[9.5px] text-[#6b7a84] hidden print:flex justify-between print-stamp">
-            <span>{printDate || "Historia Clínica Digital"}</span>
-            <span>Hospital de Clínicas San Jorge, S.A.</span>
+          <div
+            className={`mt-6 pt-4 border-t flex flex-wrap items-center justify-start gap-3 no-print ${
+              isDark ? "border-slate-800" : "border-slate-200"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={guardarHistoria}
+              className="btn-interactive btn-shimmer px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/50 flex items-center gap-1.5 shadow-sm"
+              title="Guardar historia en el expediente (Ctrl+S)"
+            >
+              <Save className="w-4 h-4" /> Guardar historia clinica
+            </button>
           </div>
         </main>
+        )}
       </div>
 
       {/* ================= Toast Flotante ================= */}
       <div
-        className={`fixed left-1/2 bottom-6 -translate-x-1/2 bg-[#0f3d3d] text-[#eaf6f6] px-4 py-2 rounded-full text-xs font-medium shadow-xl pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 ${
+        className={`fixed right-6 bottom-6 bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-2xl text-xs font-semibold shadow-2xl pointer-events-none transition-all duration-300 z-50 flex items-center gap-2.5 ${
           toastOn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
         }`}
       >
-        <CheckCircle2 className="w-4 h-4 text-teal-300" />
+        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
         <span>{toastMsg}</span>
       </div>
     </div>

@@ -13,335 +13,10 @@
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <!-- Babel Standalone para JSX -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-    :root {
-      --color-brand-primary: #0a1628;
-      --color-brand-accent: #1d4ed8;
-      --color-admin-accent: #f59e0b;
-      --color-surface: #ffffff;
-      --color-bg: #f1f5f9;
-      --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.35);
-      --radius-card: 1.25rem;
-      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-      --transition-spring: 280ms cubic-bezier(0.22, 1, 0.36, 1);
-      --transition-bounce: 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    html {
-      scroll-behavior: smooth;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f4f7fb;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.05) 0px, transparent 50%),
-        radial-gradient(at 100% 25%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
-    }
-
-    /* ================= Micro-interacciones y Dinamismo UI/UX ================= */
-    @keyframes cardFadeUp {
-      0% { opacity: 0; transform: translateY(16px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes modalPopIn {
-      0% { opacity: 0; transform: translateY(18px) scale(0.93); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes backdropFade {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-120%) skewX(-18deg); }
-      100% { transform: translateX(220%) skewX(-18deg); }
-    }
-
-    .btn-interactive {
-      position: relative;
-      overflow: hidden;
-      transition:
-        transform var(--transition-bounce),
-        box-shadow var(--transition-spring),
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast);
-      will-change: transform, box-shadow;
-      user-select: none;
-    }
-    .btn-interactive:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px -5px rgba(15, 23, 42, 0.25);
-    }
-    .btn-interactive:active {
-      transform: translateY(1px) scale(0.94);
-      box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.18);
-      transition-duration: 75ms;
-    }
-    .btn-interactive::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 100%;
-      aspect-ratio: 1;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 70%);
-      transform: scale(0);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 450ms ease-out, opacity 450ms ease-out;
-    }
-    .btn-interactive:active::after {
-      transform: scale(2.4);
-      opacity: 1;
-      transition: 0s;
-    }
-
-    .btn-shimmer::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
-      transform: translateX(-130%) skewX(-18deg);
-      pointer-events: none;
-    }
-    .btn-shimmer:hover::before {
-      animation: shimmerSweep 750ms ease-out;
-    }
-
-    .btn-filter-pill {
-      position: relative;
-      overflow: hidden;
-      transition:
-        transform var(--transition-bounce),
-        box-shadow var(--transition-spring),
-        background-color var(--transition-fast),
-        color var(--transition-fast),
-        border-color var(--transition-fast);
-    }
-    .btn-filter-pill:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.12);
-    }
-    .btn-filter-pill:active {
-      transform: translateY(1px) scale(0.92);
-      transition-duration: 75ms;
-    }
-    .btn-filter-active {
-      box-shadow: 0 8px 20px -3px rgba(29, 78, 216, 0.35), 0 0 0 2px rgba(59, 130, 246, 0.25);
-      transform: translateY(-1px);
-    }
-
-    .nav-link-animated {
-      position: relative;
-      transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
-    }
-    .nav-link-animated::after {
-      content: "";
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 2px;
-      height: 2px;
-      border-radius: 9999px;
-      background-color: #1d4ed8;
-      transform: scaleX(0);
-      transform-origin: center;
-      transition: transform var(--transition-spring);
-    }
-    .nav-link-animated:hover::after,
-    .nav-link-animated:focus-visible::after {
-      transform: scaleX(1);
-    }
-    .nav-link-animated:active {
-      transform: scale(0.94);
-    }
-
-    .card-animate {
-      animation: cardFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition:
-        transform var(--transition-spring),
-        box-shadow var(--transition-spring),
-        border-color var(--transition-fast);
-    }
-    .card-animate:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
-    }
-    .modal-backdrop-animate {
-      animation: backdropFade 200ms ease-out both;
-    }
-    .modal-panel-animate {
-      animation: modalPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* ==========================================================================
-       Modo Oscuro Institucional Rediseñado desde Cero (.theme-dark)
-       ========================================================================== */
-    .theme-dark {
-      background-color: #070b14 !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark header nav,
-    .theme-dark nav,
-    .theme-dark #mobile-nav-menu,
-    .theme-dark header > div.lg\:hidden {
-      background-color: rgba(15, 23, 42, 0.94) !important;
-      border-color: #1e293b !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark .nav-link-animated {
-      color: #cbd5e1 !important;
-    }
-    .theme-dark .nav-link-animated:hover {
-      color: #ffffff !important;
-      background-color: #1e293b !important;
-    }
-    .theme-dark .nav-link-animated::after {
-      background-color: #60a5fa !important;
-    }
-    .theme-dark #equipo > div {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7) !important;
-    }
-    .theme-dark #servicios .card-animate {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark #equipo .card-animate {
-      background-color: #131c31 !important;
-      border-color: #23324f !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark .card-animate:hover {
-      background-color: #17233d !important;
-      border-color: #3b82f6 !important;
-      box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.65) !important;
-    }
-    .theme-dark .bg-white,
-    .theme-dark .bg-white\/90,
-    .theme-dark .bg-white\/95,
-    .theme-dark .bg-slate-50,
-    .theme-dark .bg-slate-50\/90,
-    .theme-dark .bg-slate-50\/70,
-    .theme-dark .bg-slate-100,
-    .theme-dark .bg-slate-100\/80 {
-      background-color: #19253e !important;
-      border-color: #283a5e !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark #equipo > div.bg-white {
-      background-color: #0b1120 !important;
-      border-color: #1e293b !important;
-    }
-    .theme-dark #citas .lg\:col-span-7,
-    .theme-dark .modal-panel-animate.bg-white {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
-      color: #e2e8f0 !important;
-    }
-    .theme-dark h1,
-    .theme-dark h2,
-    .theme-dark h3,
-    .theme-dark h4,
-    .theme-dark .text-slate-900,
-    .theme-dark .text-slate-800 {
-      color: #f8fafc !important;
-    }
-    .theme-dark .text-slate-700,
-    .theme-dark .text-slate-600 {
-      color: #cbd5e1 !important;
-    }
-    .theme-dark .text-slate-500,
-    .theme-dark .text-slate-400 {
-      color: #94a3b8 !important;
-    }
-    .theme-dark .text-blue-950,
-    .theme-dark .text-blue-900,
-    .theme-dark .text-blue-800,
-    .theme-dark .text-blue-700 {
-      color: #60a5fa !important;
-    }
-    .theme-dark .bg-blue-50,
-    .theme-dark .bg-blue-50\/80 {
-      background-color: rgba(30, 64, 175, 0.32) !important;
-      border-color: rgba(96, 165, 250, 0.35) !important;
-      color: #93c5fd !important;
-    }
-    .theme-dark .bg-teal-50 {
-      background-color: rgba(15, 118, 110, 0.35) !important;
-      border-color: rgba(45, 212, 191, 0.35) !important;
-      color: #5eead4 !important;
-    }
-    .theme-dark .border-slate-100,
-    .theme-dark .border-slate-200,
-    .theme-dark .border-slate-200\/90,
-    .theme-dark .border-slate-200\/80,
-    .theme-dark .border-slate-200\/70,
-    .theme-dark .border-slate-300 {
-      border-color: #243452 !important;
-    }
-    .theme-dark .btn-filter-pill:not(.btn-filter-active) {
-      background-color: #162036 !important;
-      border-color: #283a5e !important;
-      color: #cbd5e1 !important;
-    }
-    .theme-dark .btn-filter-pill:not(.btn-filter-active):hover {
-      background-color: #233354 !important;
-      border-color: #3b82f6 !important;
-      color: #ffffff !important;
-    }
-    .theme-dark .btn-filter-active {
-      background-color: #2563eb !important;
-      border-color: #60a5fa !important;
-      color: #ffffff !important;
-      box-shadow: 0 8px 20px -3px rgba(37, 99, 235, 0.55) !important;
-    }
-    .theme-dark input,
-    .theme-dark select,
-    .theme-dark textarea {
-      background-color: #162036 !important;
-      border-color: #2d4066 !important;
-      color: #f8fafc !important;
-    }
-    .theme-dark input::placeholder,
-    .theme-dark textarea::placeholder {
-      color: #64748b !important;
-    }
-    .theme-dark input:focus,
-    .theme-dark select:focus,
-    .theme-dark textarea:focus {
-      background-color: #1b2845 !important;
-      border-color: #3b82f6 !important;
-    }
-
-    .skip-link {
-      position: absolute;
-      top: -48px;
-      left: 16px;
-      z-index: 100;
-      background: #0a1628;
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 0 0 8px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: top var(--transition-fast);
-    }
-    .skip-link:focus {
-      top: 0;
-      outline: 2px solid #f59e0b;
-    }
-  </style>
+  <!-- Hoja de Estilos Institucionales y Modo Oscuro -->
+  <link rel="stylesheet" href="styles/portal.css" />
+  <!-- Catálogo Institucional Compartido -->
+  <script src="scripts/clinic-catalog.js"></script>
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-800 selection:text-white">
   <div id="root"></div>
@@ -349,38 +24,11 @@
   <script type="text/babel">
     const { useState, useEffect } = React;
 
-    const SESSION_KEY = "csj_session_v1";
-    const USERS_STORE_KEY = "csj_usuarios_v1";
-
-    // Cuentas de Administradores Autorizados
-    const ADMIN_ACCOUNTS = [
-      {
-        usuario: "admin",
-        correo: "admin@clinicasanjorge.com",
-        cedula: "V-14.238.901",
-        password: "admin123",
-        nombre: "Dr. Arquímedes Márquez",
-        cargo: "Médico - Gerente / Director"
-      },
-      {
-        usuario: "marielis",
-        correo: "marielis@clinicasanjorge.com",
-        cedula: "V-17.892.400",
-        password: "admin123",
-        nombre: "Sra. Marielis Mendoza",
-        cargo: "Administradora General"
-      }
-    ];
-
-    // Cuenta de Usuario por defecto para pruebas
-    const DEFAULT_USER_ACCOUNT = {
-      usuario: "usuario",
-      correo: "usuario@clinicasanjorge.com",
-      cedula: "V-20.123.456",
-      password: "usuario123",
-      nombre: "Carlos Rodríguez",
-      telefono: "0414-1234567"
-    };
+    const SESSION_KEY = (window.CSJ_CONFIG && window.CSJ_CONFIG.SESSION_KEY) || "csj_session_v1";
+    const USERS_STORE_KEY = (window.CSJ_CONFIG && window.CSJ_CONFIG.USERS_STORE_KEY) || "csj_usuarios_v1";
+    const ADMIN_ACCOUNTS = window.CSJ_ADMIN_ACCOUNTS || [];
+    const DEFAULT_USER_ACCOUNT = window.CSJ_DEFAULT_USER_ACCOUNT || {};
+    const PERSONAL_SALUD = window.CSJ_DEFAULT_PERSONAL_SALUD || [];
 
     // Componentes de Iconos SVG Limpios y Profesionales
     const Icons = {
@@ -569,190 +217,6 @@
       }
     ];
 
-    // Directorio del Personal Médico y de Enfermería
-    const PERSONAL_SALUD = [
-      {
-        id: "PER-001",
-        nombre: "Dr. Luis Arquímedes Márquez",
-        cargo: "Médico - Gerente",
-        especialidad: "Médico cirujano (Medicina General)",
-        cedula: "V-9.283.220",
-        telefono: "0414-8546053",
-        descripcion: "Dirección médica de la institución, procedimientos ambulatorios y consulta general integral de adultos y niños."
-      },
-      {
-        id: "PER-002",
-        nombre: "Dra. Elisbeth Malavé",
-        cargo: "Médico Especialista",
-        especialidad: "Radióloga",
-        cedula: "V-11.422.746",
-        telefono: "0412-1160875",
-        descripcion: "Interpretación especializada de estudios radiológicos digitales, placas de tórax, óseas y valoraciones prequirúrgicas."
-      },
-      {
-        id: "PER-003",
-        nombre: "Dra. Mireya Surita",
-        cargo: "Médico Especialista",
-        especialidad: "Pediatra",
-        cedula: "V-4.022.565",
-        telefono: "0416-6871614",
-        descripcion: "Atención médica integral pediátrica, control de niño sano, evaluación del desarrollo y manejo de patologías infantiles."
-      },
-      {
-        id: "PER-004",
-        nombre: "Dr. Rinaldi Delgado",
-        cargo: "Médico Especialista",
-        especialidad: "Intensivista",
-        cedula: "E-84.603.527",
-        telefono: "0424-9157656",
-        descripcion: "Manejo clínico de pacientes en estado crítico, soporte vital avanzado, monitoreo hemodinámico y estabilización de urgencias."
-      },
-      {
-        id: "PER-005",
-        nombre: "Dra. Marin La Rosa",
-        cargo: "Médico Especialista",
-        especialidad: "Ginecoobstetra",
-        cedula: "V-5.395.223",
-        telefono: "0414-8790088",
-        descripcion: "Control prenatal integral, atención ginecológica especializada, planificación familiar y seguimiento obstétrico."
-      },
-      {
-        id: "PER-006",
-        nombre: "Dr. Paul Vallenilla",
-        cargo: "Médico Especialista",
-        especialidad: "Traumatólogo",
-        cedula: "V-8.928.474",
-        telefono: "0412-1900466",
-        descripcion: "Diagnóstico y tratamiento de lesiones del sistema musculoesquelético, fracturas, luxaciones y rehabilitación articular."
-      },
-      {
-        id: "PER-007",
-        nombre: "Dr. Diógenes Gilarte",
-        cargo: "Médico Especialista",
-        especialidad: "Ginecoobstetra",
-        cedula: "V-20.359.793",
-        telefono: "0424-8526530",
-        descripcion: "Evaluación ginecológica y obstétrica, control de gestación y procedimientos quirúrgicos de la especialidad."
-      },
-      {
-        id: "PER-008",
-        nombre: "Dr. Carlos Peña Albert",
-        cargo: "Médico Especialista",
-        especialidad: "Ginecoobstetra",
-        cedula: "V-8.366.790",
-        telefono: "0426-9872379",
-        descripcion: "Atención especializada en salud femenina, control prenatal, ecografía obstétrica y asistencia gineco-quirúrgica."
-      },
-      {
-        id: "PER-009",
-        nombre: "Dra. Nirda Márquez",
-        cargo: "Médico Especialista",
-        especialidad: "Anestesióloga",
-        cedula: "V-8.022.854",
-        telefono: "0414-8796326",
-        descripcion: "Valoración preanestésica, administración de anestesia segura en quirófano y monitoreo en recuperación post-quirúrgica."
-      },
-      {
-        id: "PER-010",
-        nombre: "Dra. Magali García",
-        cargo: "Médico Especialista",
-        especialidad: "Anestesióloga",
-        cedula: "V-8.975.465",
-        telefono: "0424-9303065",
-        descripcion: "Manejo anestésico integral para cirugías electivas y ambulatorias, control del dolor y vigilancia hemodinámica."
-      },
-      {
-        id: "PER-011",
-        nombre: "Dr. Herman Acosta",
-        cargo: "Médico Cirujano",
-        especialidad: "Médico cirujano (Medicina general)",
-        cedula: "V-5.582.998",
-        telefono: "0416-7899987",
-        descripcion: "Consulta de medicina general, valoración clínica integral, control de patologías crónicas y atención primaria."
-      },
-      {
-        id: "PER-012",
-        nombre: "Dr. Alfredo Muñoz Martinez",
-        cargo: "Médico Cirujano",
-        especialidad: "Médico Cirujano (Medicina general)",
-        cedula: "V-8.509.892",
-        telefono: "0424-9158199",
-        descripcion: "Atención médica general, diagnóstico clínico oportuno, evaluaciones preoperatorias y seguimiento ambulatorio."
-      },
-      {
-        id: "PER-013",
-        nombre: "Dr. Elio Larez",
-        cargo: "Médico Especialista",
-        especialidad: "Ginecoobstetra",
-        cedula: "V-5.335.950",
-        telefono: "0416-6911835",
-        descripcion: "Consulta ginecoobstétrica, prevención de patologías ginecológicas y atención integral durante el embarazo."
-      },
-      {
-        id: "PER-014",
-        nombre: "Dr. María Peña Albert",
-        cargo: "Médico Especialista",
-        especialidad: "Ginecoobstetra",
-        cedula: "V-19.415.391",
-        telefono: "0414-8718114",
-        descripcion: "Cuidado integral de la salud materna y reproductiva, control prenatal y procedimientos ginecoobstétricos."
-      },
-      {
-        id: "PER-015",
-        nombre: "Dra. Deliagnis Gonzáles",
-        cargo: "Médico Cirujano",
-        especialidad: "Médico Cirujano (Medicina general)",
-        cedula: "V-19.092.768",
-        telefono: "0416-0343937",
-        descripcion: "Evaluación médica general para adultos y niños, triaje clínico, atención de urgencias menores y chequeos preventivos."
-      },
-      {
-        id: "PER-016",
-        nombre: "Dra. Jhenifer Marcano",
-        cargo: "Médico Especialista",
-        especialidad: "Anestesióloga",
-        cedula: "V-20.916.886",
-        telefono: "0424-9550836",
-        descripcion: "Asistencia anestesiológica en pabellón quirúrgico, sedación controlada y cuidado post-anestésico inmediato."
-      },
-      {
-        id: "PER-017",
-        nombre: "Dr. Yosmar Marval",
-        cargo: "Médico Especialista",
-        especialidad: "Especialista en cirugía general",
-        cedula: "V-9.304.215",
-        telefono: "0412-9449033",
-        descripcion: "Intervenciones quirúrgicas programadas y ambulatorias, cirugía de partes blandas, hernias y valoración quirúrgica."
-      },
-      {
-        id: "PER-018",
-        nombre: "Lic. María Rondón",
-        cargo: "Enfermera Coordinadora Asistencial",
-        especialidad: "Instrumentación Quirúrgica y Cuidados Críticos",
-        cedula: "V-20.312.445",
-        telefono: "0416-8901234",
-        descripcion: "Supervisión de procedimientos asistenciales, bioseguridad en área quirúrgica y monitoreo continuo en recuperación."
-      },
-      {
-        id: "PER-019",
-        nombre: "Lic. Danny Díaz",
-        cargo: "Enfermera de Procedimientos Clínicos",
-        especialidad: "Curas Quirúrgicas y Cuidados Ambulatorios",
-        cedula: "V-22.109.876",
-        telefono: "0414-5544332",
-        descripcion: "Atención en curas post-quirúrgicas, administración parenteral de analgésicos y control directo de vías de infusión."
-      },
-      {
-        id: "PER-020",
-        nombre: "Lic. Betzabeth Medina",
-        cargo: "Enfermera Asistencial de Triaje",
-        especialidad: "Control de Signos Vitales y Triaje",
-        cedula: "V-23.778.654",
-        telefono: "0426-1122334",
-        descripcion: "Toma sistemática de constantes vitales, glicemia capilar y orientación inicial al paciente que ingresa a consulta."
-      }
-    ];
-
     function PortalPublico() {
       const [filtroPersonal, setFiltroPersonal] = useState("TODOS");
 
@@ -774,6 +238,8 @@
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
       const [toastNotice, setToastNotice] = useState(null);
       const [theme, setTheme] = useState("light");
+      const [copiedPhoneId, setCopiedPhoneId] = useState(null);
+      const [personalList, setPersonalList] = useState(PERSONAL_SALUD);
 
       useEffect(() => {
         try {
@@ -796,6 +262,44 @@
         setTimeout(() => {
           setToastNotice(null);
         }, 4000);
+      };
+
+      const handleCopyPhone = (persona) => {
+        const num = persona.telefono;
+        const onCopied = () => {
+          setCopiedPhoneId(persona.id);
+          triggerToast(
+            "Número copiado al portapapeles",
+            `Teléfono ${num} (${persona.nombre}) listo para pegar en sus contactos.`
+          );
+          setTimeout(() => {
+            setCopiedPhoneId((prev) => (prev === persona.id ? null : prev));
+          }, 2200);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(num).then(onCopied).catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = num;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (err) {}
+            document.body.removeChild(ta);
+            onCopied();
+          });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = num;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (err) {}
+          document.body.removeChild(ta);
+          onCopied();
+        }
       };
 
       // Cerrar modal con tecla Escape (Accesibilidad WCAG 2.1 AA)
@@ -834,17 +338,58 @@
             return;
           }
 
+          // Sincronizar Directorio de Personal Médico (localStorage + window.name)
+          let savedPersonal = null;
+          try {
+            savedPersonal = localStorage.getItem("csj_personal_salud_v1");
+          } catch (e) {}
+
+          let parsedWindowObj = null;
+          if (window.name && window.name.startsWith("{")) {
+            try {
+              parsedWindowObj = JSON.parse(window.name);
+            } catch (e) {}
+          }
+
+          if (parsedWindowObj && Array.isArray(parsedWindowObj.__csj_personal)) {
+            setPersonalList(parsedWindowObj.__csj_personal);
+            try {
+              localStorage.setItem("csj_personal_salud_v1", JSON.stringify(parsedWindowObj.__csj_personal));
+            } catch (e) {}
+          } else if (savedPersonal) {
+            try {
+              const parsedList = JSON.parse(savedPersonal);
+              if (Array.isArray(parsedList)) setPersonalList(parsedList);
+            } catch (e) {}
+          } else {
+            try {
+              localStorage.setItem("csj_personal_salud_v1", JSON.stringify(PERSONAL_SALUD));
+            } catch (e) {}
+          }
+
           let saved = localStorage.getItem(SESSION_KEY);
-          if (!saved && window.name && window.name.startsWith("{")) {
-            saved = window.name;
-            localStorage.setItem(SESSION_KEY, saved);
+          if (!saved && parsedWindowObj) {
+            const sessCandidate = parsedWindowObj.__csj_session || parsedWindowObj;
+            if (sessCandidate && (sessCandidate.role === "usuario" || sessCandidate.role === "admin")) {
+              saved = JSON.stringify(sessCandidate);
+              localStorage.setItem(SESSION_KEY, saved);
+            }
           }
 
           if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed && (parsed.role === "usuario" || parsed.role === "admin")) {
               setSession(parsed);
-              window.name = JSON.stringify(parsed);
+              try {
+                const currentPersonal = (parsedWindowObj && Array.isArray(parsedWindowObj.__csj_personal))
+                  ? parsedWindowObj.__csj_personal
+                  : (savedPersonal ? JSON.parse(savedPersonal) : PERSONAL_SALUD);
+                window.name = JSON.stringify({
+                  ...parsed,
+                  __csj_session: parsed,
+                  __csj_personal: currentPersonal
+                });
+              } catch (e) {}
               if (parsed.role === "usuario") {
                 setCitaForm((prev) => ({
                   ...prev,
@@ -1071,10 +616,10 @@
         return true;
       };
 
-      const personalFiltrado = PERSONAL_SALUD.filter((p) => matchesFilter(p, filtroPersonal));
+      const personalFiltrado = personalList.filter((p) => matchesFilter(p, filtroPersonal));
 
       const FILTER_TABS = [
-        { id: "TODOS", label: `Todos (${PERSONAL_SALUD.length})` },
+        { id: "TODOS", label: `Todos (${personalList.length})` },
         { id: "MEDICINA_GENERAL", label: "Medicina General" },
         { id: "GINECOOBSTETRA", label: "Ginecoobstetra" },
         { id: "ANESTESIOLOGIA", label: "Anestesiología" },
@@ -1133,7 +678,11 @@
                   href={`index.html?admin=1&usuario=${encodeURIComponent(session.usuario || "admin")}&nombre=${encodeURIComponent(session.nombre || "Dr. Arquímedes Márquez")}`}
                   onClick={() => {
                     try {
-                      window.name = JSON.stringify(session);
+                      window.name = JSON.stringify({
+                        ...session,
+                        __csj_session: session,
+                        __csj_personal: personalList
+                      });
                     } catch (e) {}
                   }}
                   className="btn-interactive btn-shimmer bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-xl text-[11px] border border-emerald-400/50 shadow-sm flex items-center gap-1.5"
@@ -1370,7 +919,7 @@
                     <span className="text-[11px] text-blue-200 font-medium">Unidades Clínicas Operativas</span>
                   </div>
                   <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
-                    <span className="text-2xl font-extrabold text-white block">{PERSONAL_SALUD.length}</span>
+                    <span className="text-2xl font-extrabold text-white block">{personalList.length}</span>
                     <span className="text-[11px] text-blue-200 font-medium">Profesionales Médicos y Enfermería</span>
                   </div>
                   <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
@@ -1589,13 +1138,21 @@
                           <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Cédula</span>
                           <span className={`font-mono font-bold text-[11px] ${isDark ? "text-slate-200" : "text-slate-700"}`}>{persona.cedula}</span>
                         </div>
-                        <a
-                          href={`tel:${persona.telefono}`}
-                          className={`btn-interactive text-white font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs ${isDark ? "bg-blue-600 hover:bg-blue-500" : "bg-blue-950 hover:bg-blue-800"}`}
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPhone(persona)}
+                          title={`Copiar teléfono ${persona.telefono}`}
+                          className={`btn-interactive text-white font-semibold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-2xs ${
+                            copiedPhoneId === persona.id
+                              ? "bg-emerald-600 hover:bg-emerald-500"
+                              : isDark
+                              ? "bg-blue-600 hover:bg-blue-500"
+                              : "bg-blue-950 hover:bg-blue-800"
+                          }`}
                         >
-                          <Icons.Phone />
-                          <span>{persona.telefono}</span>
-                        </a>
+                          {copiedPhoneId === persona.id ? <Icons.Check /> : <Icons.Phone />}
+                          <span>{copiedPhoneId === persona.id ? `¡Copiado! ${persona.telefono}` : persona.telefono}</span>
+                        </button>
                       </div>
                     </div>
                   );
